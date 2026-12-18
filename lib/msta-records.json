@@ -4,8 +4,8 @@
       "district": "Nagpur",
       "gold": 13,
       "silver": 13,
-      "bronze": 8,
-      "total": 34
+      "bronze": 9,
+      "total": 35
     },
     {
       "district": "Solapur",
@@ -32,8 +32,8 @@
       "district": "Nashik",
       "gold": 9,
       "silver": 9,
-      "bronze": 22,
-      "total": 40
+      "bronze": 23,
+      "total": 41
     },
     {
       "district": "Jalgaon",
@@ -52,9 +52,16 @@
     {
       "district": "Amravati",
       "gold": 1,
-      "silver": 8,
+      "silver": 9,
       "bronze": 9,
-      "total": 18
+      "total": 19
+    },
+    {
+      "district": "Washim",
+      "gold": 0,
+      "silver": 2,
+      "bronze": 6,
+      "total": 8
     },
     {
       "district": "Satara",
@@ -71,13 +78,6 @@
       "total": 4
     },
     {
-      "district": "Washim",
-      "gold": 0,
-      "silver": 1,
-      "bronze": 6,
-      "total": 7
-    },
-    {
       "district": "Gondia",
       "gold": 0,
       "silver": 1,
@@ -85,14 +85,14 @@
       "total": 3
     },
     {
-      "district": "Parbhani",
+      "district": "Jalna",
       "gold": 0,
       "silver": 1,
-      "bronze": 0,
-      "total": 1
+      "bronze": 1,
+      "total": 2
     },
     {
-      "district": "Jalana",
+      "district": "Parbhani",
       "gold": 0,
       "silver": 1,
       "bronze": 0,
@@ -111,13 +111,6 @@
       "silver": 0,
       "bronze": 4,
       "total": 4
-    },
-    {
-      "district": "Jalna",
-      "gold": 0,
-      "silver": 0,
-      "bronze": 1,
-      "total": 1
     },
     {
       "district": "Kolhapur",
@@ -1965,7 +1958,7 @@
       "category": "Senior Men",
       "rank": "II",
       "medal": "Silver",
-      "district": "Jalana"
+      "district": "Jalna"
     },
     {
       "year": "2026-27",
@@ -2057,35 +2050,67 @@
     },
     {
       "year": "2026-27",
-      "event": "Double Event",
-      "category": "Senior Men",
+      "event": "Mixed Quad",
+      "category": "Senior Mixed",
       "rank": "I",
       "medal": "Gold",
       "district": "Chhatrapati Sambhaji Nagar"
     },
     {
       "year": "2026-27",
-      "event": "Double Event",
-      "category": "Junior Boys",
+      "event": "Mixed Quad",
+      "category": "Junior Mixed",
       "rank": "I",
       "medal": "Gold",
       "district": "Nashik"
     },
     {
       "year": "2026-27",
-      "event": "Double Event",
-      "category": "Senior Men",
+      "event": "Mixed Quad",
+      "category": "Senior Mixed",
+      "rank": "II*",
+      "medal": "Silver",
+      "district": "Washim"
+    },
+    {
+      "year": "2026-27",
+      "event": "Mixed Quad",
+      "category": "Junior Mixed",
+      "rank": "II*",
+      "medal": "Silver",
+      "district": "Amravati"
+    },
+    {
+      "year": "2026-27",
+      "event": "Mixed Quad",
+      "category": "Senior Mixed",
       "rank": "III",
       "medal": "Bronze",
       "district": "Amravati"
     },
     {
       "year": "2026-27",
-      "event": "Double Event",
-      "category": "Junior Boys",
+      "event": "Mixed Quad",
+      "category": "Junior Mixed",
       "rank": "III",
       "medal": "Bronze",
       "district": "Solapur"
+    },
+    {
+      "year": "2026-27",
+      "event": "Mixed Quad",
+      "category": "Senior Mixed",
+      "rank": "III",
+      "medal": "Bronze",
+      "district": "Nashik"
+    },
+    {
+      "year": "2026-27",
+      "event": "Mixed Quad",
+      "category": "Junior Mixed",
+      "rank": "III",
+      "medal": "Bronze",
+      "district": "Nagpur"
     }
   ],
   "stateSquad": {

@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server';
 import { getServerSupabaseClient } from '@/lib/supabase-server';
-import { successResponse, errorResponse, validateRequest, unauthorized } from '@/lib/api-utils';
+import { successResponse, errorResponse, validateRequest, unauthorized, isUuid } from '@/lib/api-utils';
 import { CreatePlayerRequest } from '@/lib/types';
 
 export async function GET(req: NextRequest) {
@@ -11,6 +11,7 @@ export async function GET(req: NextRequest) {
 
     let query = supabase.from('players').select('*');
 
+    if (teamId && !isUuid(teamId)) return errorResponse('Invalid team_id', 400);
     if (teamId) {
       query = query.eq('team_id', teamId);
     }

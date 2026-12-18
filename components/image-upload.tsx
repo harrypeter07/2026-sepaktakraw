@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react'
 import { ImagePlus, Loader2, X } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
+import { getCdnUrl } from '@/lib/cdn-image'
 import { FEATURE_FLAGS } from '@/lib/feature-flags'
 
 interface ImageUploadProps {
@@ -90,7 +91,7 @@ export function ImageUpload({
     <div>
       {label && <label className="block text-sm font-medium mb-2">{label}</label>}
 
-      <div className="flex items-center gap-4">
+      <div className={`flex gap-4 ${shape === 'banner' ? 'flex-col' : 'flex-wrap items-center'}`}>
         <div
           className={`${previewClasses} overflow-hidden border border-border bg-muted flex items-center justify-center shrink-0 ${
             shape === 'banner' ? 'rounded-lg' : ''
@@ -100,7 +101,7 @@ export function ImageUpload({
             // Remote Supabase URLs render via a plain <img> to avoid next/image
             // remote-pattern configuration; bucket images are already optimized.
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={value} alt={label} className="h-full w-full object-cover" />
+            <img src={getCdnUrl(value)} alt={label} className="h-full w-full object-cover" />
           ) : (
             <ImagePlus className="h-6 w-6 text-muted-foreground" />
           )}

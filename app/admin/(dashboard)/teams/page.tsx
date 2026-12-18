@@ -10,13 +10,17 @@ import { Users, Plus, Edit2, Trash2, Loader2, Link2 } from 'lucide-react'
 export default function TeamsAdminPage() {
   const [teams, setTeams] = useState<Team[]>([])
   const [isLoaded, setIsLoaded] = useState(false)
+  const [loadError, setLoadError] = useState(false)
 
   const loadData = async () => {
+    setIsLoaded(false)
+    setLoadError(false)
     try {
       const data = await TeamManager.getAll()
       setTeams(data)
     } catch (err) {
       console.error('Error loading teams:', err)
+      setLoadError(true)
     } finally {
       setIsLoaded(true)
     }
@@ -40,7 +44,7 @@ export default function TeamsAdminPage() {
   return (
     <div className="flex-1 flex flex-col h-full overflow-hidden">
       {/* Topbar Header */}
-      <header className="h-16 border-b bg-white flex items-center justify-between px-6 shrink-0 shadow-sm">
+      <header className="min-h-16 border-b bg-white flex flex-wrap gap-2 items-center justify-between px-3 py-3 sm:px-6 shrink-0 shadow-sm">
         <div>
           <h1 className="font-bold text-slate-800 text-lg sm:text-xl">Teams Manager</h1>
         </div>
@@ -61,8 +65,12 @@ export default function TeamsAdminPage() {
       </header>
 
       {/* Main content view */}
-      <div className="flex-1 overflow-y-auto p-6 md:p-8 bg-slate-50/50">
-        {!isLoaded ? (
+      <div className="flex-1 overflow-y-auto p-3 sm:p-6 md:p-8 bg-slate-50/50">
+        {loadError ? (
+          <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-4 text-red-700 text-sm">
+            Unable to load teams. <button className="font-bold underline" onClick={loadData}>Retry</button>
+          </div>
+        ) : !isLoaded ? (
           <div className="flex flex-col items-center justify-center py-20 text-slate-400">
             <Loader2 className="animate-spin h-8 w-8 text-blue-600 mb-3" />
             <p className="text-sm font-semibold">Loading teams...</p>

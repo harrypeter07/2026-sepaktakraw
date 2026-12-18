@@ -54,8 +54,8 @@
     "text": "image"
   },
   "home.hero.image": {
-    "url": "/hero.jpg",
-    "alt": "Maharashtra Sepaktakraw Acrobatic Sunback Spike Action"
+    "url": "/editorial/hero-action.webp",
+    "alt": "Illustration of an athlete performing an aerial sepaktakraw strike"
   },
   "home.hero.title": {
     "text": "Maharashtra Sepaktakraw"
@@ -68,53 +68,53 @@
     "alt": "Maharashtra Sepaktakraw Affiliated District Units"
   },
   "districts.hero.title": {
-    "text": "Affiliated Districts"
+    "text": "District Directory"
   },
   "districts.hero.subtitle": {
-    "text": "Official network of 36 affiliated district associations driving Sepaktakraw across Maharashtra"
+    "text": "District association profiles and championship records across Maharashtra"
   },
   "home.about.title": {
     "text": "What is Sepaktakraw?"
   },
   "home.about.desc_1": {
-    "text": "Sepaktakraw is a Southeast Asian team sport that fuses volleyball with martial arts. Players use their feet, knees, chest and head to send a rattan ball over a net — a spectacular display of agility, timing and precision."
+    "text": "Sepaktakraw is a high-speed Asian team sport combining football athleticism with volleyball geometry. Players use feet, knees, chest, and head to send a rattan/synthetic ball over a 1.52m net — performing gravity-defying Sunback spikes and Roll spikes."
   },
   "home.about.desc_2": {
-    "text": "The Maharashtra Sepaktakraw Association promotes this dynamic sport, develops athletes and organises competitive tournaments across the region."
+    "text": "The Maharashtra Sepaktakraw Association promotes this dynamic Olympic-style sport, develops athletes, and organises sanctioned championships across the state."
   },
   "home.about.image": {
-    "url": "/team.jpg",
-    "alt": "Sepaktakraw team"
+    "url": "/editorial/sport-detail.webp",
+    "alt": "Illustration of a woven sepaktakraw ball on an indoor practice court"
   },
   "home.focus_1.title": {
     "text": "Tournaments"
   },
   "home.focus_1.desc": {
-    "text": "Competitive events showcasing player talent and team excellence across the state."
+    "text": "Competitive state events showcasing athlete talent and team excellence across Maharashtra."
   },
   "home.focus_2.title": {
     "text": "Team Management"
   },
   "home.focus_2.desc": {
-    "text": "Supporting clubs and teams in player development, logistics and coordination."
+    "text": "Supporting affiliated district units in grassroots player scouting, logistics, and coaching."
   },
   "home.focus_3.title": {
     "text": "Player Development"
   },
   "home.focus_3.desc": {
-    "text": "Nurturing young talent and advancing athletic capabilities at every level."
+    "text": "Nurturing young talent and advancing athletic capabilities at Senior, Junior, and Sub-Junior levels."
   },
   "home.focus_4.title": {
     "text": "Community Growth"
   },
   "home.focus_4.desc": {
-    "text": "Building a thriving Sepaktakraw community across all of Maharashtra."
+    "text": "Building a thriving Sepaktakraw sports ecosystem across all 36 districts of Maharashtra."
   },
   "home.cta.title": {
-    "text": "Ready to Join the Action?"
+    "text": "Join the Sepaktakraw Movement"
   },
   "home.cta.subtitle": {
-    "text": "Explore our tournaments, teams and players to stay connected with the sport."
+    "text": "Explore Maharashtra's active district associations, register as an athlete, or follow state championships."
   },
   "home.cta.image": {
     "url": ""
@@ -335,4 +335,3 @@
     "alt": "Championship match action"
   }
 }
-

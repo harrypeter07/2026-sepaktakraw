@@ -147,7 +147,7 @@ export default function FormBuilderAdminPage() {
   return (
     <div className="flex-1 flex flex-col h-full overflow-hidden">
       {/* Topbar Header */}
-      <header className="h-16 border-b bg-white flex items-center justify-between px-6 shrink-0 shadow-sm">
+      <header className="min-h-16 border-b bg-white flex flex-wrap gap-2 items-center justify-between px-3 py-3 sm:px-6 shrink-0 shadow-sm">
         <div>
           <h1 className="font-bold text-slate-800 text-lg sm:text-xl">Form Builder Template Parser</h1>
         </div>
@@ -163,7 +163,7 @@ export default function FormBuilderAdminPage() {
       </header>
 
       {/* Workspace panel */}
-      <div className="flex-1 overflow-y-auto p-6 md:p-8 bg-slate-50/50 space-y-6">
+      <div className="flex-1 overflow-y-auto p-3 sm:p-6 md:p-8 bg-slate-50/50 space-y-6">
         {!isLoaded ? (
           <div className="flex flex-col items-center justify-center py-20 text-slate-400">
             <Loader2 className="animate-spin h-8 w-8 text-blue-600 mb-3" />

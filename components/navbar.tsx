@@ -1,140 +1,73 @@
 'use client'
 
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Menu, X, LogOut, LayoutDashboard } from 'lucide-react'
-import { useState } from 'react'
+import { ArrowUpRight, Menu, X, LogOut, LayoutDashboard } from 'lucide-react'
 import { useAuth } from '@/lib/auth-context'
 import { useSiteSettings } from '@/lib/site-settings'
-import { getCdnUrl } from '@/lib/cdn-image'
+
+const links = [
+  { label: 'Home', href: '/' },
+  { label: 'About', href: '/about' },
+  { label: 'Tournaments', href: '/tournaments' },
+  { label: 'Teams', href: '/teams' },
+  { label: 'Players', href: '/players' },
+  { label: 'Districts', href: '/districts' },
+  { label: 'News', href: '/news' },
+  { label: 'Contact', href: '/contact' },
+]
 
 export default function Navbar() {
-  const [isOpen, setIsOpen] = useState(false)
-  const { user, signOut } = useAuth()
-  const { img, isLoaded } = useSiteSettings()
   const pathname = usePathname()
-  const logo = img('site.logo')
+  const [openPath, setOpenPath] = useState<string | null>(null)
+  const toggleRef = useRef<HTMLButtonElement>(null)
+  const navRef = useRef<HTMLElement>(null)
+  const { user, signOut, isAdmin } = useAuth()
+  const { img, txt } = useSiteSettings()
+  const logo = img('site.logo', '/msta-logo.png')
+  const isOpen = openPath === pathname
 
-  const navLinks = [
-    { label: 'About', href: '/about' },
-    { label: 'Tournaments', href: '/tournaments' },
-    { label: 'Teams', href: '/teams' },
-    { label: 'Players', href: '/players' },
-    { label: 'Districts', href: '/districts' },
-    { label: 'News', href: '/news' },
-    { label: 'Contact', href: '/contact' },
-  ]
-
-  const isActive = (href: string) =>
-    pathname === href || (href !== '/' && pathname?.startsWith(href))
+  useEffect(() => {
+    if (!isOpen) return
+    const dismiss = (event: PointerEvent) => {
+      if (event.target instanceof Node && !navRef.current?.contains(event.target)) setOpenPath(null)
+    }
+    document.addEventListener('pointerdown', dismiss)
+    return () => document.removeEventListener('pointerdown', dismiss)
+  }, [isOpen])
 
   return (
-    <nav className="sticky top-0 z-50 bg-white border-b border-slate-200 shadow-sm text-slate-900">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16">
-          {/* Logo & Brand */}
-          <Link href="/" className="flex items-center gap-3 hover:opacity-90 transition">
-            {!isLoaded ? (
-              <div className="w-10 h-10 bg-slate-100 rounded-full animate-pulse" />
-            ) : logo ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={getCdnUrl(logo)} alt="MSTA logo" className="h-10 w-10 rounded-full object-contain shadow-sm border border-slate-200 animate-in fade-in duration-300" />
-            ) : (
-              <div className="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center shadow-sm">
-                <span className="text-white font-bold text-sm">MS</span>
-              </div>
-            )}
-            <span className="text-[10px] sm:text-xs md:text-sm font-black uppercase tracking-wider text-slate-900 leading-tight max-w-[150px] sm:max-w-none">
-              Maharashtra Sepaktakraw Association
-            </span>
-          </Link>
+    <nav ref={navRef} aria-label="Main navigation" className="sticky top-0 z-50 border-b border-slate-200 bg-white text-[#101c2e]" onKeyDown={event => {
+      if (event.key === 'Escape' && isOpen) {
+        setOpenPath(null)
+        toggleRef.current?.focus()
+      }
+    }}>
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-5 sm:px-8 lg:px-10">
+        <Link href="/" onClick={() => setOpenPath(null)} className="flex min-w-0 items-center gap-2.5">
+          <img src={logo} alt="" width="40" height="40" className="size-10 shrink-0 rounded-full object-contain" />
+          <span className="max-w-44 text-[12px] font-bold leading-[1.2] sm:text-sm">{txt('site.navbar_brand', 'Maharashtra Sepaktakraw Association')}</span>
+        </Link>
+        <button ref={toggleRef} type="button" onClick={() => setOpenPath(isOpen ? null : pathname)} aria-expanded={isOpen} aria-controls="primary-links" aria-label={isOpen ? 'Close menu' : 'Open menu'} className="flex shrink-0 items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold hover:bg-slate-50 xl:hidden">
+          {isOpen ? <X size={19} /> : <Menu size={19} />}<span className="hidden min-[365px]:inline">Menu</span>
+        </button>
 
-          {/* Desktop Navigation */}
-          <div className="hidden md:flex gap-1 items-center">
-            {navLinks.map(link => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={`px-3 py-2 rounded-md text-xs lg:text-sm font-extrabold uppercase tracking-wider transition ${
-                  isActive(link.href)
-                    ? 'bg-blue-50 text-blue-600'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                }`}
-              >
-                {link.label}
-              </Link>
-            ))}
-            {user && (
-              <div className="flex gap-2 ml-4 border-l border-slate-200 pl-4">
-                <Link
-                  href="/admin"
-                  className="px-3 py-2 rounded-md text-xs lg:text-sm font-extrabold uppercase tracking-wider text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition flex items-center gap-1.5"
-                >
-                  <LayoutDashboard size={15} />
-                  Dashboard
-                </Link>
-                <button
-                  onClick={() => signOut()}
-                  className="px-3 py-2 rounded-md text-xs lg:text-sm font-extrabold uppercase tracking-wider bg-blue-600 text-white hover:bg-blue-700 transition flex items-center gap-1.5"
-                >
-                  <LogOut size={15} />
-                  Logout
-                </button>
-              </div>
-            )}
-          </div>
-
-          {/* Mobile menu button */}
-          <button
-            onClick={() => setIsOpen(!isOpen)}
-            aria-label="Toggle menu"
-            className="md:hidden p-2 rounded-md text-slate-600 hover:bg-slate-100 transition"
-          >
-            {isOpen ? <X size={24} /> : <Menu size={24} />}
-          </button>
+        <div id="primary-links" className={`${isOpen ? 'flex' : 'hidden'} absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] flex-col gap-1 overflow-y-auto border-b border-slate-200 bg-white px-5 py-3 shadow-lg sm:px-8 xl:static xl:flex xl:max-h-none xl:flex-row xl:items-center xl:gap-1.5 xl:overflow-visible xl:border-0 xl:p-0 xl:shadow-none`}>
+          {links.map(({ href, label }) => {
+            const active = pathname === href || (href !== '/' && pathname.startsWith(`${href}/`))
+            return <Link key={href} href={href} onClick={() => setOpenPath(null)} aria-current={active ? 'page' : undefined}
+              className={`flex items-center gap-2 whitespace-nowrap rounded-md px-3 py-2.5 text-sm font-semibold transition-colors xl:px-2.5 ${active ? 'bg-amber-50 text-[#79440d]' : 'text-slate-700 hover:bg-slate-100 hover:text-[#101c2e]'} ${href === '/contact' && !active ? 'xl:bg-[#101c2e] xl:text-white xl:hover:bg-[#1d3553]' : ''}`}>
+              {label}{href === '/contact' && <ArrowUpRight size={14} className="hidden xl:block" />}
+            </Link>
+          })}
+          {user && (
+            <div className="mt-2 flex flex-wrap gap-2 border-t border-slate-200 pt-2 xl:mt-0 xl:border-t-0 xl:border-l xl:pt-0 xl:pl-2">
+              {isAdmin() && <Link href="/admin" onClick={() => setOpenPath(null)} className="inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm font-semibold hover:bg-slate-100"><LayoutDashboard size={16} />Admin</Link>}
+              <button onClick={() => { setOpenPath(null); void signOut() }} className="inline-flex items-center gap-2 whitespace-nowrap rounded-md px-3 py-2 text-sm font-semibold hover:bg-slate-100"><LogOut size={16} />Sign out</button>
+            </div>
+          )}
         </div>
-
-        {/* Mobile Navigation */}
-        {isOpen && (
-          <div className="md:hidden pb-4 space-y-1 bg-white">
-            {navLinks.map(link => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={`block px-3 py-2 rounded-md text-sm font-extrabold uppercase tracking-wider transition ${
-                  isActive(link.href)
-                    ? 'bg-blue-50 text-blue-600'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                }`}
-                onClick={() => setIsOpen(false)}
-              >
-                {link.label}
-              </Link>
-            ))}
-            {user && (
-              <div className="border-t border-slate-200 pt-2 mt-2 space-y-1">
-                <Link
-                  href="/admin"
-                  className="flex items-center gap-2 px-3 py-2 rounded-md text-sm font-extrabold uppercase tracking-wider text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition"
-                  onClick={() => setIsOpen(false)}
-                >
-                  <LayoutDashboard size={16} />
-                  Dashboard
-                </Link>
-                <button
-                  onClick={() => {
-                    signOut()
-                    setIsOpen(false)
-                  }}
-                  className="flex w-full items-center gap-2 px-3 py-2 rounded-md text-sm font-extrabold uppercase tracking-wider bg-blue-600 text-white hover:bg-blue-700 transition"
-                >
-                  <LogOut size={16} />
-                  Logout
-                </button>
-              </div>
-            )}
-          </div>
-        )}
       </div>
     </nav>
   )

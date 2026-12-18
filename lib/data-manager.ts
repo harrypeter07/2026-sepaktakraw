@@ -24,6 +24,7 @@ export interface Tournament {
   location: string
   status: 'upcoming' | 'ongoing' | 'completed'
   teamsCount: number
+  registeredTeamNames?: string[]
   imageUrl?: string
   description?: string
   organizer?: string
@@ -55,6 +56,15 @@ export interface Article {
   createdAt: string
 }
 
+export interface PlayerRegistryData {
+  urn?: string
+  ndstaCode?: string
+  district?: string
+  division?: string
+  gender?: string
+  birthYear?: string
+}
+
 export interface Player {
   id: string
   name: string
@@ -64,6 +74,8 @@ export interface Player {
   height?: string
   weight?: string
   photoUrl?: string
+  bio?: string
+  registryData?: PlayerRegistryData | null
 }
 
 // LocalStorage Keys
@@ -122,7 +134,7 @@ export const TournamentManager = {
       try {
         const { data, error } = await supabase
           .from('tournaments')
-          .select('*')
+          .select('*, tournament_teams(teams(name))')
           .order('start_date', { ascending: false })
 
         if (error) throw error
@@ -135,6 +147,7 @@ export const TournamentManager = {
           location: item.location,
           status: item.status,
           teamsCount: item.max_teams || 0,
+          registeredTeamNames: (item.tournament_teams || []).map((entry: any) => entry.teams?.name).filter(Boolean),
           imageUrl: item.image_url || '',
           description: item.description || '',
           organizer: item.organizer || '',
@@ -142,7 +155,8 @@ export const TournamentManager = {
           format: item.format || 'league',
         }))
       } catch (err) {
-        console.error('Error fetching tournaments from Supabase, falling back to local storage:', err)
+        console.error('Error fetching tournaments from Supabase:', err)
+        throw err
       }
     }
 
@@ -293,7 +307,8 @@ export const TeamManager = {
           districtId: item.district_id || item.districtId,
         }))
       } catch (err) {
-        console.error('Error fetching teams from Supabase, falling back to local storage:', err)
+        console.error('Error fetching teams from Supabase:', err)
+        throw err
       }
     }
 
@@ -427,9 +442,12 @@ export const PlayerManager = {
           height: item.height || '',
           weight: item.weight || '',
           photoUrl: item.photo_url || '',
+          bio: item.bio || '',
+          registryData: item.registry_data,
         }))
       } catch (err) {
-        console.error('Error fetching players from Supabase, falling back to local storage:', err)
+        console.error('Error fetching players from Supabase:', err)
+        throw err
       }
     }
 
@@ -461,6 +479,7 @@ export const PlayerManager = {
               height: player.height,
               weight: player.weight,
               photo_url: player.photoUrl || null,
+              registry_data: player.registryData ?? null,
             },
           ])
           .select()
@@ -477,6 +496,8 @@ export const PlayerManager = {
           height: data.height || '',
           weight: data.weight || '',
           photoUrl: data.photo_url || '',
+          bio: data.bio || '',
+          registryData: data.registry_data,
         }
       } catch (err) {
         console.error('Error adding player to Supabase:', err)
@@ -504,18 +525,18 @@ export const PlayerManager = {
         if (updates.height !== undefined) mappedUpdates.height = updates.height
         if (updates.weight !== undefined) mappedUpdates.weight = updates.weight
         if (updates.photoUrl !== undefined) mappedUpdates.photo_url = updates.photoUrl || null
+        if (updates.registryData !== undefined) mappedUpdates.registry_data = updates.registryData
 
         if (updates.team !== undefined) {
           // Find team ID by name
-          const { data: teamData } = await supabase
+          const { data: teamData, error: teamError } = await supabase
             .from('teams')
             .select('id')
             .eq('name', updates.team)
             .single()
 
-          if (teamData) {
-            mappedUpdates.team_id = teamData.id
-          }
+          if (teamError || !teamData) throw new Error(`Team not found: ${updates.team}`)
+          mappedUpdates.team_id = teamData.id
         }
 
         const { error } = await supabase
@@ -581,9 +602,13 @@ export const PlayerManager = {
           jerseyNumber: item.jersey_number || 0,
           height: item.height || '',
           weight: item.weight || '',
+          photoUrl: item.photo_url || '',
+          bio: item.bio || '',
+          registryData: item.registry_data,
         }))
       } catch (err) {
-        console.error('Error fetching players by team from Supabase, falling back to local filter:', err)
+        console.error('Error fetching players by team from Supabase:', err)
+        throw err
       }
     }
 
@@ -619,7 +644,8 @@ export const ContactResponseManager = {
           updated_at: item.updated_at,
         }))
       } catch (err) {
-        console.error('Error fetching contact responses from Supabase, falling back to local storage:', err)
+        console.error('Error fetching contact responses from Supabase:', err)
+        throw err
       }
     }
 
@@ -628,41 +654,18 @@ export const ContactResponseManager = {
 
   add: async (response: Omit<ContactResponse, 'id' | 'status' | 'created_at' | 'updated_at'>): Promise<ContactResponse> => {
     if (FEATURE_FLAGS.USE_SUPABASE) {
-      try {
-        const { data, error } = await supabase
-          .from('contact_responses')
-          .insert([
-            {
-              name: response.name,
-              email: response.email,
-              phone: response.phone || null,
-              category: response.category,
-              subject: response.subject,
-              message: response.message,
-              status: 'pending',
-            },
-          ])
-          .select()
-          .single()
-
-        if (error) throw error
-
-        return {
-          id: data.id,
-          name: data.name,
-          email: data.email,
-          phone: data.phone || '',
-          category: data.category,
-          subject: data.subject,
-          message: data.message,
-          status: data.status,
-          created_at: data.created_at,
-          updated_at: data.updated_at,
-        }
-      } catch (err) {
-        console.error('Error adding contact response to Supabase:', err)
-        throw err
+      const now = new Date().toISOString()
+      const row: ContactResponse = {
+        ...response,
+        id: crypto.randomUUID(),
+        phone: response.phone || null,
+        status: 'pending',
+        created_at: now,
+        updated_at: now,
       }
+      const { error } = await supabase.from('contact_responses').insert(row)
+      if (error) throw error
+      return row
     }
 
     const responses = getLocal<ContactResponse>(CONTACT_RESPONSES_KEY)
@@ -752,7 +755,8 @@ export const FormSubmissionManager = {
           updated_at: item.updated_at,
         }))
       } catch (err) {
-        console.error('Error fetching form submissions from Supabase, falling back to local storage:', err)
+        console.error('Error fetching form submissions from Supabase:', err)
+        throw err
       }
     }
 
@@ -761,33 +765,19 @@ export const FormSubmissionManager = {
 
   add: async (submission: Omit<FormSubmission, 'id' | 'status' | 'created_at' | 'updated_at'>): Promise<FormSubmission> => {
     if (FEATURE_FLAGS.USE_SUPABASE) {
-      try {
-        const { data, error } = await supabase
-          .from('form_submissions')
-          .insert([
-            {
-              form_id: submission.form_id,
-              answers: submission.answers || {},
-              status: 'pending',
-            },
-          ])
-          .select()
-          .single()
-
-        if (error) throw error
-
-        return {
-          id: data.id,
-          form_id: data.form_id,
-          answers: data.answers || {},
-          status: data.status,
-          created_at: data.created_at,
-          updated_at: data.updated_at,
-        }
-      } catch (err) {
-        console.error('Error adding form submission to Supabase:', err)
-        throw err
+      const now = new Date().toISOString()
+      const row: FormSubmission = {
+        ...submission,
+        id: crypto.randomUUID(),
+        answers: submission.answers || {},
+        status: 'pending',
+        created_at: now,
+        updated_at: now,
       }
+      // Public visitors may insert a response but RLS does not let them read it.
+      const { error } = await supabase.from('form_submissions').insert(row)
+      if (error) throw error
+      return row
     }
 
     const submissions = getLocal<FormSubmission>(FORM_SUBMISSIONS_KEY)
@@ -879,7 +869,8 @@ export const ArticleManager = {
         if (error) throw error
         return (data || []).map(mapArticleRow)
       } catch (err) {
-        console.error('Error fetching articles from Supabase, falling back to local storage:', err)
+        console.error('Error fetching articles from Supabase:', err)
+        throw err
       }
     }
     return getLocal<Article>(ARTICLES_KEY)
@@ -898,7 +889,8 @@ export const ArticleManager = {
         if (error) throw error
         return (data || []).map(mapArticleRow)
       } catch (err) {
-        console.error('Error fetching published articles from Supabase, falling back to local storage:', err)
+        console.error('Error fetching published articles from Supabase:', err)
+        throw err
       }
     }
     return getLocal<Article>(ARTICLES_KEY).filter(a => a.isPublished)
@@ -1064,7 +1056,8 @@ export const MatchManager = {
           })),
         }))
       } catch (err) {
-        console.error('Error fetching matches from Supabase, falling back to local storage:', err)
+        console.error('Error fetching matches from Supabase:', err)
+        throw err
       }
     }
     return getLocal<MatchItem>(MATCHES_KEY)

@@ -14,15 +14,16 @@ import {
   Shield,
   Layers,
 } from 'lucide-react'
-import participationData from '@/lib/participation-records.json'
+import { findDistrictByName, type DistrictAssociation } from '@/lib/district-directory'
+import type { ParticipationHistory } from '@/lib/championship-records'
 
-export function ParticipationAnalytics() {
+export function ParticipationAnalytics({ participationData, districtProfiles }: { participationData: ParticipationHistory; districtProfiles: DistrictAssociation[] }) {
   const [selectedSeason, setSelectedSeason] = useState<string>('all')
   const [searchDistrict, setSearchDistrict] = useState('')
   const [activeTab, setActiveTab] = useState<'chart' | 'matrix'>('chart')
 
-  const seasons = participationData.seasons || ['2021-22', '2022-23', '2023-24', '2024-25']
-  const summaries = (participationData.seasonSummaries || {}) as Record<string, any>
+  const seasons = participationData.seasons
+  const summaries = participationData.seasonSummaries
   const districts = participationData.districts || []
 
   // Filter districts
@@ -36,7 +37,7 @@ export function ParticipationAnalytics() {
   const totalParticipations = districts.reduce((acc, d) => acc + (d.allTimeAthletes || 0), 0)
   const peakSeason = Object.entries(summaries).reduce(
     (max, [year, data]) => (data.grandTotal > max.total ? { year, total: data.grandTotal } : max),
-    { year: '2023-24', total: 559 }
+    { year: '', total: 0 }
   )
 
   return (
@@ -55,7 +56,7 @@ export function ParticipationAnalytics() {
             DISTRICT PARTICIPATION & ATHLETE GROWTH
           </h2>
           <p className="mt-3 text-sm sm:text-base text-slate-300">
-            Historical championship field data across Senior, Junior, and Sub-Junior divisions from 2021 to 2025.
+            Historical championship field data across Senior, Junior, and Sub-Junior divisions ({seasons[0]} to {seasons.at(-1)}).
           </p>
         </div>
 
@@ -64,13 +65,13 @@ export function ParticipationAnalytics() {
           <div className="bg-slate-800/80 border border-slate-700/80 p-5 rounded-2xl flex flex-col justify-between">
             <div className="flex items-center justify-between mb-2">
               <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
-                Total Athletes Fielded
+                Total Athlete Entries
               </span>
               <Users size={18} className="text-blue-400" />
             </div>
             <div className="text-2xl sm:text-3xl font-black text-white">{totalParticipations.toLocaleString()}</div>
             <div className="text-[11px] text-emerald-400 font-semibold mt-1">
-              Across 26 affiliated district units
+              Across {districts.length} participating districts
             </div>
           </div>
 
@@ -90,11 +91,11 @@ export function ParticipationAnalytics() {
           <div className="bg-slate-800/80 border border-slate-700/80 p-5 rounded-2xl flex flex-col justify-between">
             <div className="flex items-center justify-between mb-2">
               <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
-                Youth Grassroots Growth
+                Youth participation
               </span>
               <Award size={18} className="text-amber-400" />
             </div>
-            <div className="text-2xl sm:text-3xl font-black text-white">+93.4%</div>
+            <div className="text-2xl sm:text-3xl font-black text-white">{Object.values(summaries).reduce((total, season) => total + season.juniorBoys + season.juniorGirls + season.subJuniorBoys + season.subJuniorGirls, 0).toLocaleString()}</div>
             <div className="text-[11px] text-amber-400 font-semibold mt-1">
               Junior & Sub-Junior athlete intake
             </div>
@@ -103,13 +104,13 @@ export function ParticipationAnalytics() {
           <div className="bg-slate-800/80 border border-slate-700/80 p-5 rounded-2xl flex flex-col justify-between">
             <div className="flex items-center justify-between mb-2">
               <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
-                Active Districts
+                Participating Districts
               </span>
               <Shield size={18} className="text-purple-400" />
             </div>
-            <div className="text-2xl sm:text-3xl font-black text-white">26 Units</div>
+            <div className="text-2xl sm:text-3xl font-black text-white">{districts.length} Units</div>
             <div className="text-[11px] text-purple-400 font-semibold mt-1">
-              Maharashtra Olympic recognized
+              Districts with recorded entries
             </div>
           </div>
         </div>
@@ -248,11 +249,8 @@ export function ParticipationAnalytics() {
                   <tr className="bg-slate-900/90 text-slate-400 uppercase text-[10px] font-black tracking-wider border-b border-slate-700">
                     <th className="py-3 px-4">#</th>
                     <th className="py-3 px-4">District Association</th>
-                    <th className="py-3 px-4 text-center">2021-22</th>
-                    <th className="py-3 px-4 text-center">2022-23</th>
-                    <th className="py-3 px-4 text-center">2023-24</th>
-                    <th className="py-3 px-4 text-center">2024-25</th>
-                    <th className="py-3 px-4 text-right">All-Time Athletes</th>
+                    {seasons.map(season => <th key={season} className="py-3 px-4 text-center">{season}</th>)}
+                    <th className="py-3 px-4 text-right">Total Entries</th>
                     <th className="py-3 px-4 text-right">Profile</th>
                   </tr>
                 </thead>
@@ -263,30 +261,18 @@ export function ParticipationAnalytics() {
                       <td className="py-3 px-4 font-black text-white whitespace-nowrap">
                         {dist.district}
                       </td>
-                      <td className="py-3 px-4 text-center font-bold text-slate-300">
-                        {dist.history['2021-22']?.total || 0}
-                      </td>
-                      <td className="py-3 px-4 text-center font-bold text-slate-300">
-                        {dist.history['2022-23']?.total || 0}
-                      </td>
-                      <td className="py-3 px-4 text-center font-bold text-slate-300">
-                        {dist.history['2023-24']?.total || 0}
-                      </td>
-                      <td className="py-3 px-4 text-center font-bold text-slate-300">
-                        {dist.history['2024-25']?.total || 0}
-                      </td>
+                      {seasons.map(season => <td key={season} className="py-3 px-4 text-center font-bold text-slate-300">{dist.history[season]?.total || 0}</td>)}
                       <td className="py-3 px-4 text-right font-black text-blue-400">
                         <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-blue-500/10 border border-blue-500/20 text-xs">
-                          {dist.allTimeAthletes} Athletes
+                          {dist.allTimeAthletes} Entries
                         </span>
                       </td>
                       <td className="py-3 px-4 text-right">
-                        <Link
-                          href={`/districts/${encodeURIComponent(dist.district.toLowerCase())}`}
-                          className="inline-flex items-center text-xs font-bold text-blue-400 hover:text-blue-300 transition"
-                        >
-                          View →
-                        </Link>
+                        {(() => {
+                          const profile = findDistrictByName(districtProfiles, dist.district)
+                          return profile ? <Link href={`/districts/${profile.id}`} className="inline-flex text-xs font-bold text-blue-400 hover:text-blue-300">View →</Link> : <span className="text-slate-400">—</span>
+                        })()}
+
                       </td>
                     </tr>
                   ))}

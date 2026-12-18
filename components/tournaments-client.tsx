@@ -4,7 +4,7 @@ import { useState, useMemo } from 'react'
 import Link from 'next/link'
 import { TournamentCard } from '@/components/tournament-card'
 import { PageHero } from '@/components/page-hero'
-import { Tournament, Team } from '@/lib/data-manager'
+import { Tournament } from '@/lib/data-manager'
 import {
   Dialog,
   DialogContent,
@@ -26,7 +26,7 @@ import {
   ChevronRight,
   Filter,
 } from 'lucide-react'
-import recordsData from '@/lib/msta-records.json'
+import type { PodiumRecord } from '@/lib/championship-records'
 
 const FORMAT_LABELS: Record<string, string> = {
   league: 'League',
@@ -39,12 +39,12 @@ const formatPrize = (amount?: number) =>
 
 interface TournamentsClientProps {
   initialTournaments: Tournament[]
-  initialTeams: Team[]
+  podiumRecords: PodiumRecord[]
 }
 
 export function TournamentsClient({
   initialTournaments,
-  initialTeams,
+  podiumRecords,
 }: TournamentsClientProps) {
   const [filterStatus, setFilterStatus] = useState<
     'all' | 'upcoming' | 'ongoing' | 'completed'
@@ -76,10 +76,9 @@ export function TournamentsClient({
     }
   }
 
-  const getRegisteredTeams = (count: number) =>
-    initialTeams.slice(0, Math.min(count, initialTeams.length)).map((t) => t.name)
-
-  const allPodiumRecords = recordsData.podiumRecords || []
+  const allPodiumRecords = podiumRecords
+  const seasons = [...new Set(podiumRecords.map(record => record.year))].sort().reverse()
+  const categories = [...new Set(podiumRecords.map(record => record.category))].sort()
 
   const filteredPodiums = useMemo(() => {
     return allPodiumRecords.filter((rec) => {
@@ -128,7 +127,7 @@ export function TournamentsClient({
       />
 
       {/* Filter Bar */}
-      <section className="py-6 bg-card border-b border-border shadow-sm sticky top-16 z-40 backdrop-blur-md bg-white/95">
+      <section className="py-6 bg-card border-b border-border md:sticky md:top-16 z-40 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-wrap gap-2.5 justify-center md:justify-start">
             {[
@@ -190,7 +189,7 @@ export function TournamentsClient({
                 No Tournaments In Progress Today
               </h3>
               <p className="text-slate-600 text-sm mt-2 max-w-md mx-auto leading-relaxed">
-                The <span className="font-bold text-slate-800">36th Senior Maharashtra State Sepaktakraw Championship 2026</span> has concluded. The next sanctioned state tournament begins soon.
+                No tournaments are listed for this status. Check the other tournament categories for published schedules.
               </p>
               <div className="mt-6 flex flex-wrap gap-3 justify-center">
                 <button
@@ -235,7 +234,7 @@ export function TournamentsClient({
           <div className="text-center max-w-3xl mx-auto mb-12">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 text-blue-400 border border-blue-500/30 text-xs font-black uppercase tracking-wider mb-3">
               <Medal size={14} className="text-amber-400" />
-              MSTA Historical Archive (2021 – 2026)
+              MSTA Historical Archive
             </div>
             <h2 className="text-3xl sm:text-4xl font-black uppercase tracking-tight text-white">
               STATE CHAMPIONSHIP ROLL OF HONOUR
@@ -268,12 +267,8 @@ export function TournamentsClient({
                   onChange={(e) => handleYearChange(e.target.value)}
                   className="w-full bg-slate-900/90 text-white px-3.5 py-2.5 rounded-xl border border-slate-700 text-xs sm:text-sm focus:outline-none focus:border-blue-500"
                 >
-                  <option value="all">All Championship Seasons (2021-2026)</option>
-                  <option value="2025-26">2025-26 Championship Season</option>
-                  <option value="2024-25">2024-25 Championship Season</option>
-                  <option value="2023-24">2023-24 Championship Season</option>
-                  <option value="2022-23">2022-23 Championship Season</option>
-                  <option value="2021-22">2021-22 Championship Season</option>
+                  <option value="all">All Championship Seasons</option>
+                  {seasons.map(year => <option key={year} value={year}>{year} Championship Season</option>)}
                 </select>
               </div>
 
@@ -284,12 +279,7 @@ export function TournamentsClient({
                   className="w-full bg-slate-900/90 text-white px-3.5 py-2.5 rounded-xl border border-slate-700 text-xs sm:text-sm focus:outline-none focus:border-blue-500"
                 >
                   <option value="all">All Event Categories</option>
-                  <option value="Senior Men">Senior Men</option>
-                  <option value="Senior Women">Senior Women</option>
-                  <option value="Junior Boys">Junior Boys</option>
-                  <option value="Junior Girls">Junior Girls</option>
-                  <option value="Sub-Junior Boys">Sub-Junior Boys</option>
-                  <option value="Sub-Junior Girls">Sub-Junior Girls</option>
+                  {categories.map(category => <option key={category} value={category}>{category}</option>)}
                 </select>
               </div>
             </div>
@@ -354,7 +344,7 @@ export function TournamentsClient({
                               className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[11px] font-extrabold uppercase ${medalColor}`}
                             >
                               <Medal size={12} />
-                              {item.medal}
+                              {item.medal}{item.rank.endsWith('*') ? '*' : ''}
                             </span>
                           </td>
                           <td className="py-3.5 px-4 sm:px-6 font-black text-slate-100 whitespace-nowrap">
@@ -477,7 +467,7 @@ export function TournamentsClient({
                   <Users size={18} className="text-accent shrink-0" />
                   <div className="text-sm">
                     <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                      Registered Teams
+                      Team Capacity
                     </p>
                     <p className="font-bold">
                       {selectedTournament.teamsCount} Teams
@@ -509,14 +499,14 @@ export function TournamentsClient({
                 </div>
               )}
 
-              {getRegisteredTeams(selectedTournament.teamsCount).length > 0 && (
+              {(selectedTournament.registeredTeamNames?.length ?? 0) > 0 && (
                 <div>
                   <h4 className="text-sm font-bold uppercase tracking-wider text-slate-800 mb-3">
                     Featured Participating Teams
                   </h4>
                   <div className="grid grid-cols-2 gap-2">
-                    {getRegisteredTeams(selectedTournament.teamsCount).map(
-                      (teamName, i) => (
+                    {selectedTournament.registeredTeamNames.map(
+                      (teamName: string, i: number) => (
                         <div
                           key={i}
                           className="flex items-center gap-2 px-3 py-2 bg-white border border-slate-100 rounded-lg shadow-sm text-xs font-bold text-slate-700 hover:border-accent hover:text-accent transition duration-200"

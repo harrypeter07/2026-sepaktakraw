@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server';
 import { getServerSupabaseClient } from '@/lib/supabase-server';
-import { successResponse, errorResponse, validateRequest, unauthorized } from '@/lib/api-utils';
+import { successResponse, errorResponse, validateRequest, unauthorized, isUuid } from '@/lib/api-utils';
 import { CreateMatchRequest } from '@/lib/types';
 
 export async function GET(req: NextRequest) {
@@ -11,6 +11,7 @@ export async function GET(req: NextRequest) {
 
     let query = supabase.from('matches').select('*');
 
+    if (tournamentId && !isUuid(tournamentId)) return errorResponse('Invalid tournament_id', 400);
     if (tournamentId) {
       query = query.eq('tournament_id', tournamentId);
     }

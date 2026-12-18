@@ -45,7 +45,7 @@ export function LoginCard({
 
   const inner = (
     <>
-      <div className="mb-6 inline-flex h-12 w-12 items-center justify-center rounded-lg bg-accent/15 text-accent">
+      <div className="mb-6 inline-flex h-12 w-12 items-center justify-center rounded-lg bg-amber-50 text-[#87510f]">
         <Lock className="h-6 w-6" />
       </div>
       <h1 className="mb-2 text-2xl font-bold text-foreground">{title}</h1>
@@ -103,7 +103,6 @@ export function LoginCard({
               onClick={() => setShowPassword((v) => !v)}
               aria-label={showPassword ? 'Hide password' : 'Show password'}
               aria-pressed={showPassword}
-              tabIndex={-1}
               className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-muted-foreground transition hover:bg-muted hover:text-foreground"
             >
               {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -114,7 +113,7 @@ export function LoginCard({
         <Button
           type="submit"
           disabled={isLoading}
-          className="w-full bg-accent text-accent-foreground hover:bg-accent/90"
+          className="w-full bg-[#101c2e] text-white hover:bg-[#1d3553]"
         >
           {isLoading ? 'Signing in…' : 'Sign In'}
         </Button>

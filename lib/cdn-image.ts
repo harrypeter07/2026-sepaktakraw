@@ -14,12 +14,15 @@ export function getCdnUrl(src?: string | null, options?: ImageTransformOptions):
   if (!src) return '/placeholder.svg'
 
   // If already an absolute external URL, return as is
-  if (src.startsWith('http://') || src.startsWith('https://') || src.startsWith('//')) {
+  if (src.startsWith('data:') || src.startsWith('blob:') || src.startsWith('http://') || src.startsWith('https://') || src.startsWith('//')) {
     return src
   }
 
   // Ensure path starts with a slash
   const normalizedPath = src.startsWith('/') ? src : `/${src}`
+
+  // Editorial assets are deployed with the website and do not need a CDN upload.
+  if (normalizedPath.startsWith('/editorial/')) return normalizedPath
 
   // Check for ImageKit or CDN endpoint
   const cdnEndpoint =

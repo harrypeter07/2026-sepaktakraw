@@ -2,20 +2,20 @@ import { Metadata } from 'next'
 import Navbar from '@/components/navbar'
 import Footer from '@/components/footer'
 import { DistrictsClient } from '@/components/districts-client'
-import districtsData from '@/lib/districts.json'
-import recordsData from '@/lib/msta-records.json'
+import { getPodiumResults, getParticipationHistory, getDistrictAssociations } from '@/lib/championship-records-server'
+import { calculateTallies } from '@/lib/championship-records'
 
 export const revalidate = 86400 // Revalidate once daily
 
 export const metadata: Metadata = {
-  title: 'Affiliated District Associations (36 Districts) | Maharashtra Sepaktakraw Association',
+  title: 'District Association Directory | Maharashtra Sepaktakraw Association',
   description:
-    'Official directory of 36 affiliated district Sepaktakraw associations across Konkan, Pune, Nashik, Chhatrapati Sambhajinagar, and Vidarbha divisions under MSTA. View contacts and medal tallies.',
+    'Directory of district Sepaktakraw associations across Konkan, Pune, Nashik, Chhatrapati Sambhajinagar, and Vidarbha divisions under MSTA. View contacts and medal tallies.',
   alternates: {
     canonical: 'https://mahasepaktakraw.com/districts',
   },
   openGraph: {
-    title: '36 Affiliated District Associations | Maharashtra Sepaktakraw',
+    title: 'District Association Directory | Maharashtra Sepaktakraw',
     description:
       'Explore official district units, regional headquarters, contact emails, and state tournament medal statistics.',
     url: 'https://mahasepaktakraw.com/districts',
@@ -24,7 +24,9 @@ export const metadata: Metadata = {
   },
 }
 
-export default function DistrictsPage() {
+export default async function DistrictsPage() {
+  const [podiums, participation, districtsData] = await Promise.all([getPodiumResults(), getParticipationHistory(), getDistrictAssociations()])
+  const tallies = calculateTallies(podiums)
   const districtsSchema = {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
@@ -63,7 +65,7 @@ export default function DistrictsPage() {
       />
       <Navbar />
       <main className="flex-grow">
-        <DistrictsClient districts={districtsData} tallies={recordsData.tallies} />
+        <DistrictsClient districts={districtsData} tallies={tallies} participation={participation} />
       </main>
       <Footer />
     </div>

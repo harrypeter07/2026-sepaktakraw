@@ -1,7 +1,4 @@
-'use client'
-
 import siteContent from './site-content.json'
-import { getCdnUrl } from '@/lib/cdn-image'
 
 // A single site setting value. Image keys use `url` (+ optional `alt`/`caption`);
 // text keys use `text`. JSONB in the DB lets one row carry either shape.
@@ -59,16 +56,18 @@ export const SETTING_DESCRIPTORS: SettingDescriptor[] = [
   { key: 'site.footer_logo_2', label: 'Sponsor Logo 2', page: 'global', type: 'image', shape: 'avatar', default: { url: '' } },
   { key: 'site.footer_logo_3', label: 'Sponsor Logo 3', page: 'global', type: 'image', shape: 'avatar', default: { url: '' } },
   { key: 'site.footer_logo_4', label: 'Sponsor Logo 4', page: 'global', type: 'image', shape: 'avatar', default: { url: '' } },
+  ...[5, 6, 7].map((n): SettingDescriptor => ({ key: `site.footer_logo_${n}`, label: `Sponsor Logo ${n}`, page: 'global', type: 'image', shape: 'avatar', default: { url: '' } })),
+  ...Array.from({ length: 9 }, (_, i): SettingDescriptor => ({ key: `home.gallery_${i + 1}`, label: `Gallery Image ${i + 1}`, page: 'home', type: 'image', shape: 'banner', default: { url: '' } })),
   
   // Homepage ---------------------------------------------------------------
   { key: 'home.hero.media_type', label: 'Hero Media Type (video or image)', page: 'home', type: 'text', options: ['video', 'image'], default: { text: 'video' } },
-  { key: 'home.hero.image', label: 'Hero Image (used when media type is "image")', page: 'home', type: 'image', shape: 'banner', default: { url: '/hero.jpg', alt: 'Maharashtra Sepaktakraw Acrobatic Action' } },
+  { key: 'home.hero.image', label: 'Homepage hero image or video poster', page: 'home', type: 'image', shape: 'banner', default: { url: '/editorial/hero-action.webp', alt: 'Illustration of an athlete performing an aerial sepaktakraw strike' } },
   { key: 'home.hero.title', label: 'Hero Title', page: 'home', type: 'text', default: { text: 'Maharashtra Sepaktakraw' } },
   { key: 'home.hero.subtitle', label: 'Hero Subtitle', page: 'home', type: 'text', default: { text: 'Excellence in Asian Kick-Volleyball Sport' } },
   { key: 'home.about.title', label: 'About Section Title', page: 'home', type: 'text', default: { text: 'What is Sepaktakraw?' } },
   { key: 'home.about.desc_1', label: 'About Section Desc 1', page: 'home', type: 'text', default: { text: 'Sepaktakraw is a Southeast Asian team sport that fuses volleyball with martial arts. Players use their feet, knees, chest and head to send a rattan ball over a net — a spectacular display of agility, timing and precision.' } },
   { key: 'home.about.desc_2', label: 'About Section Desc 2', page: 'home', type: 'text', default: { text: 'The Maharashtra Sepaktakraw Association promotes this dynamic sport, develops athletes and organises competitive tournaments across the region.' } },
-  { key: 'home.about.image', label: 'About Section Image', page: 'home', type: 'image', shape: 'banner', default: { url: '/team.jpg', alt: 'Sepaktakraw team' } },
+  { key: 'home.about.image', label: 'About Section Image', page: 'home', type: 'image', shape: 'banner', default: { url: '/editorial/sport-detail.webp', alt: 'Illustration of a woven sepaktakraw ball on an indoor practice court' } },
   { key: 'home.focus_1.title', label: 'Focus 1 Title', page: 'home', type: 'text', default: { text: 'Tournaments' } },
   { key: 'home.focus_1.desc', label: 'Focus 1 Description', page: 'home', type: 'text', default: { text: 'Competitive events showcasing player talent and team excellence across the state.' } },
   { key: 'home.focus_2.title', label: 'Focus 2 Title', page: 'home', type: 'text', default: { text: 'Team Management' } },
@@ -136,8 +135,8 @@ export const SETTING_DESCRIPTORS: SettingDescriptor[] = [
 
   // Browse pages -----------------------------------------------------------
   { key: 'districts.hero.image', label: 'Districts Hero Background', page: 'districts', type: 'image', shape: 'banner', default: { url: '/hero/teams_hero.jpg' } },
-  { key: 'districts.hero.title', label: 'Districts Hero Title', page: 'districts', type: 'text', default: { text: 'Affiliated Districts' } },
-  { key: 'districts.hero.subtitle', label: 'Districts Hero Subtitle', page: 'districts', type: 'text', default: { text: 'Official network of 36 affiliated district associations driving Sepaktakraw across Maharashtra' } },
+  { key: 'districts.hero.title', label: 'Districts Hero Title', page: 'districts', type: 'text', default: { text: 'District Directory' } },
+  { key: 'districts.hero.subtitle', label: 'Districts Hero Subtitle', page: 'districts', type: 'text', default: { text: 'District association profiles and championship records across Maharashtra' } },
   { key: 'teams.hero.image', label: 'Teams Hero Background', page: 'teams', type: 'image', shape: 'banner', default: { url: '/hero/teams_hero.jpg' } },
   { key: 'teams.hero.title', label: 'Teams Hero Title', page: 'teams', type: 'text', default: { text: 'Teams' } },
   { key: 'teams.hero.subtitle', label: 'Teams Hero Subtitle', page: 'teams', type: 'text', default: { text: 'Meet the competitive teams across Maharashtra' } },
@@ -162,30 +161,17 @@ export const SETTINGS_DEFAULTS: SiteSettings = SETTING_DESCRIPTORS.reduce(
   {} as SiteSettings,
 )
 
-export const SettingsManager = {
-  getAll: async (): Promise<SiteSettings> => {
-    return { ...SETTINGS_DEFAULTS, ...(siteContent as SiteSettings) }
-  },
 
-  get: async (key: string): Promise<SettingValue> => {
-    const all = await SettingsManager.getAll()
-    return all[key] ?? {}
-  },
+export const STATIC_SETTINGS: SiteSettings = { ...SETTINGS_DEFAULTS, ...(siteContent as SiteSettings) }
 
-  set: async (_key: string, _value: SettingValue): Promise<void> => {
-    throw new Error('Site settings are now statically configured in the codebase via JSON.')
-  },
-}
-
-export function useSiteSettings() {
-  const settings = { ...SETTINGS_DEFAULTS, ...(siteContent as SiteSettings) }
-
-  const img = (key: string, fallback = '') => {
-    const raw = settings[key]?.url || fallback
-    return raw ? getCdnUrl(raw) : ''
+export function mergeSiteSettings(rows: { key: string; value: SettingValue }[]): SiteSettings {
+  const settings = { ...STATIC_SETTINGS }
+  for (const { key, value } of rows) {
+    if (!value || typeof value !== 'object') continue
+    // The old logo record contains an inline test image. Use the current site logo
+    // until an administrator saves a production asset.
+    if (key === 'site.logo' && value.url?.startsWith('data:') && /test/i.test(value.alt || '')) continue
+    settings[key] = { ...settings[key], ...value }
   }
-  const alt = (key: string, fallback = '') => settings[key]?.alt || fallback
-  const txt = (key: string, fallback = '') => settings[key]?.text || fallback
-
-  return { settings, isLoaded: true, img, alt, txt }
+  return settings
 }

@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from 'next'
 import { Geist, Geist_Mono } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import { AuthProvider } from '@/lib/auth-context'
+import { SiteSettingsProvider } from '@/lib/site-settings'
+import { getPublicSiteSettings } from '@/lib/site-settings-server'
 import './globals.css'
 
 const geistSans = Geist({
@@ -22,14 +24,16 @@ export const viewport: Viewport = {
   initialScale: 1,
 }
 
+const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://mahasepaktakraw.com').replace(/\/$/, '')
+
 export const metadata: Metadata = {
-  metadataBase: new URL('https://maharashtrasepaktakraw.org'),
+  metadataBase: new URL(siteUrl),
   title: {
     default: 'Maharashtra Sepak Takraw Association (MSTA) | Official Portal',
     template: '%s | Maharashtra Sepak Takraw Association (MSTA)',
   },
   description:
-    'Official website of the Maharashtra Sepak Takraw Association (MSTA). Reg. No. MAHARASHTRA/910/98 (Nagpur). Affiliated with Sepaktakraw Federation of India (STFI) & recognized by Maharashtra Olympic Association. Discover teams, verified URN athletes, state tournaments, and 36 district units.',
+    'Official website of the Maharashtra Sepak Takraw Association (MSTA). Reg. No. MAHARASHTRA/910/98 (Nagpur). Affiliated with Sepaktakraw Federation of India (STFI) & recognized by Maharashtra Olympic Association. Discover teams, verified URN athletes, state tournaments, and district units.',
   keywords: [
     'Sepak Takraw',
     'Maharashtra Sepak Takraw Association',
@@ -49,16 +53,16 @@ export const metadata: Metadata = {
   creator: 'Maharashtra Sepak Takraw Association',
   publisher: 'Maharashtra Sepak Takraw Association',
   alternates: {
-    canonical: 'https://maharashtrasepaktakraw.org',
+    canonical: siteUrl,
   },
   openGraph: {
     type: 'website',
     locale: 'en_IN',
-    url: 'https://maharashtrasepaktakraw.org',
+    url: siteUrl,
     siteName: 'Maharashtra Sepak Takraw Association',
     title: 'Maharashtra Sepak Takraw Association (MSTA) | Official Portal',
     description:
-      'Apex governing body for Sepaktakraw in Maharashtra. Verified tournaments, state squad roster, medal tallies, and 36 district association profiles.',
+      'Apex governing body for Sepaktakraw in Maharashtra. Verified tournaments, state squad roster, medal tallies, and district association profiles.',
     images: [
       {
         url: '/og-image.png',
@@ -82,19 +86,22 @@ export const metadata: Metadata = {
   },
 }
 
-export default function RootLayout({
+export const revalidate = 60
+
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode
 }>) {
+  const settings = await getPublicSiteSettings()
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} bg-background scroll-smooth`}>
       <head>
         {/* Preconnect to CDN & Database for instant connection handshakes */}
         <link rel="preconnect" href="https://ik.imagekit.io" crossOrigin="anonymous" />
-        <link rel="preconnect" href="https://chcjyndgliurrmhzjmoh.supabase.co" crossOrigin="anonymous" />
+        <link rel="preconnect" href={process.env.NEXT_PUBLIC_SUPABASE_URL} crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://ik.imagekit.io" />
-        <link rel="dns-prefetch" href="https://chcjyndgliurrmhzjmoh.supabase.co" />
+        <link rel="dns-prefetch" href={process.env.NEXT_PUBLIC_SUPABASE_URL} />
 
         {/* Global SportsOrganization & Navigation JSON-LD */}
         <script
@@ -105,11 +112,11 @@ export default function RootLayout({
               '@graph': [
                 {
                   '@type': 'SportsOrganization',
-                  '@id': 'https://maharashtrasepaktakraw.org/#organization',
+                  '@id': `${siteUrl}/#organization`,
                   name: 'Maharashtra Sepak Takraw Association',
                   alternateName: 'MSTA',
-                  url: 'https://maharashtrasepaktakraw.org',
-                  logo: 'https://maharashtrasepaktakraw.org/msta-logo.png',
+                  url: siteUrl,
+                  logo: `${siteUrl}/msta-logo.png`,
                   address: {
                     '@type': 'PostalAddress',
                     streetAddress: '152-Firefox, Kamdar Bhavan, Pt. Malviya Road, Sitabuldi',
@@ -118,8 +125,8 @@ export default function RootLayout({
                     addressRegion: 'Maharashtra',
                     addressCountry: 'IN',
                   },
-                  telephone: '+91 94221 10610',
-                  email: 'MSTASecretary2021@gmail.com',
+                  telephone: settings['site.footer_contact_phone']?.text,
+                  email: settings['site.footer_contact_email']?.text,
                   memberOf: [
                     {
                       '@type': 'SportsOrganization',
@@ -136,7 +143,7 @@ export default function RootLayout({
                 },
                 {
                   '@type': 'SiteNavigationElement',
-                  '@id': 'https://maharashtrasepaktakraw.org/#navigation',
+                  '@id': `${siteUrl}/#navigation`,
                   name: [
                     'About Us',
                     'Tournaments',
@@ -147,13 +154,13 @@ export default function RootLayout({
                     'Contact Us',
                   ],
                   url: [
-                    'https://maharashtrasepaktakraw.org/about',
-                    'https://maharashtrasepaktakraw.org/tournaments',
-                    'https://maharashtrasepaktakraw.org/teams',
-                    'https://maharashtrasepaktakraw.org/players',
-                    'https://maharashtrasepaktakraw.org/districts',
-                    'https://maharashtrasepaktakraw.org/news',
-                    'https://maharashtrasepaktakraw.org/contact',
+                    `${siteUrl}/about`,
+                    `${siteUrl}/tournaments`,
+                    `${siteUrl}/teams`,
+                    `${siteUrl}/players`,
+                    `${siteUrl}/districts`,
+                    `${siteUrl}/news`,
+                    `${siteUrl}/contact`,
                   ],
                 },
               ],
@@ -163,8 +170,10 @@ export default function RootLayout({
       </head>
       <body className={`${geistSans.className} font-sans antialiased text-foreground selection:bg-blue-600 selection:text-white`}>
         <AuthProvider>
-          {children}
-          {process.env.NODE_ENV === 'production' && <Analytics />}
+          <SiteSettingsProvider settings={settings}>
+            {children}
+            {process.env.NODE_ENV === 'production' && <Analytics />}
+          </SiteSettingsProvider>
         </AuthProvider>
       </body>
     </html>

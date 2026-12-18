@@ -4,7 +4,8 @@ import { getCdnUrl } from '@/lib/cdn-image'
 
 import { useState } from 'react'
 import { PageHero } from '@/components/page-hero'
-import { Calendar, Clock, ArrowRight, X, Newspaper } from 'lucide-react'
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
+import { Calendar, Clock, ArrowRight, Newspaper } from 'lucide-react'
 import {
   Article,
   ARTICLE_CATEGORY_LABELS,
@@ -23,10 +24,11 @@ const CATEGORY_STYLES: Record<string, string> = {
 
 interface NewsClientProps {
   initialArticles: Article[]
+  initialArticleId?: string
 }
 
-export function NewsClient({ initialArticles }: NewsClientProps) {
-  const [selectedArticle, setSelectedArticle] = useState<Article | null>(null)
+export function NewsClient({ initialArticles, initialArticleId }: NewsClientProps) {
+  const [selectedArticle, setSelectedArticle] = useState<Article | null>(() => initialArticles.find(article => article.id === initialArticleId) ?? null)
 
   const featured = initialArticles[0]
   const rest = initialArticles.slice(1)
@@ -40,7 +42,7 @@ export function NewsClient({ initialArticles }: NewsClientProps) {
         subtitle="Stay informed with the latest from Maharashtra Sepaktakraw"
       />
 
-      <section className="py-16 sm:py-24 flex-1">
+      <section className="py-10 sm:py-16 flex-1">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {initialArticles.length === 0 ? (
             <div className="text-center py-20 bg-white rounded-2xl border shadow-sm max-w-lg mx-auto">
@@ -54,7 +56,7 @@ export function NewsClient({ initialArticles }: NewsClientProps) {
               {featured && (
                 <button
                   onClick={() => setSelectedArticle(featured)}
-                  className="group w-full text-left block rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 mb-10 bg-white cursor-pointer"
+                  className="group w-full text-left block rounded-2xl overflow-hidden border border-slate-200 hover:border-amber-500 transition-colors mb-10 bg-white cursor-pointer"
                 >
                   <div className="grid grid-cols-1 lg:grid-cols-2">
                     <div className="relative h-64 sm:h-80 lg:h-full overflow-hidden bg-gradient-to-br from-[#1e3a8a] to-[#2563eb]">
@@ -75,7 +77,7 @@ export function NewsClient({ initialArticles }: NewsClientProps) {
                         {ARTICLE_CATEGORY_LABELS[featured.category]}
                       </span>
                     </div>
-                    <div className="flex flex-col justify-center p-8 sm:p-10">
+                    <div className="flex flex-col justify-center p-5 sm:p-8">
                       <div className="flex items-center gap-3 text-xs text-slate-400 font-semibold mb-4">
                         <Calendar size={13} /> {articleDate(featured)}
                         <span className="text-slate-200">•</span>
@@ -102,7 +104,7 @@ export function NewsClient({ initialArticles }: NewsClientProps) {
                     <button
                       key={item.id}
                       onClick={() => setSelectedArticle(item)}
-                      className="group text-left block rounded-2xl overflow-hidden bg-white shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1 cursor-pointer"
+                      className="group text-left block rounded-2xl overflow-hidden border border-slate-200 bg-white transition-colors hover:border-amber-500 cursor-pointer"
                     >
                       <div className="relative h-48 overflow-hidden bg-gradient-to-br from-[#1e3a8a] to-[#2563eb]">
                         {item.imageUrl && (
@@ -147,17 +149,10 @@ export function NewsClient({ initialArticles }: NewsClientProps) {
         </div>
       </section>
 
-      {/* Article Modal */}
-      {selectedArticle && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
-          onClick={() => setSelectedArticle(null)}
-        >
-          <div
-            className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="relative h-56 overflow-hidden rounded-t-2xl bg-gradient-to-br from-[#1e3a8a] to-[#2563eb]">
+      <Dialog open={Boolean(selectedArticle)} onOpenChange={open => { if (!open) setSelectedArticle(null) }}>
+        {selectedArticle && (
+          <DialogContent className="gap-0 overflow-y-auto bg-white p-0 sm:max-w-2xl [&_[data-slot=dialog-close]]:bg-[#101c2e] [&_[data-slot=dialog-close]]:p-2 [&_[data-slot=dialog-close]]:text-white [&_[data-slot=dialog-close]]:opacity-100" aria-describedby={undefined}>
+            <div className="relative h-44 overflow-hidden bg-[#101c2e] sm:h-56">
               {selectedArticle.imageUrl && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
@@ -167,13 +162,6 @@ export function NewsClient({ initialArticles }: NewsClientProps) {
                 />
               )}
               <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
-              <button
-                onClick={() => setSelectedArticle(null)}
-                className="absolute top-4 right-4 p-2 rounded-full bg-black/40 text-white hover:bg-black/60 transition cursor-pointer"
-                aria-label="Close"
-              >
-                <X size={18} />
-              </button>
               <span
                 className={`absolute bottom-4 left-4 rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-wider ${
                   CATEGORY_STYLES[selectedArticle.category] || 'bg-slate-700 text-white'
@@ -190,9 +178,9 @@ export function NewsClient({ initialArticles }: NewsClientProps) {
                 <Clock size={13} /> {articleReadTime(selectedArticle.content)}
               </div>
 
-              <h2 className="text-2xl sm:text-3xl font-black text-[#0A0F1E] leading-snug mb-6">
+              <DialogTitle className="mb-5 text-2xl font-bold leading-snug text-[#101c2e] sm:text-3xl">
                 {selectedArticle.title}
-              </h2>
+              </DialogTitle>
 
               <div className="space-y-4 border-t border-slate-100 pt-6">
                 {selectedArticle.content.split('\n\n').map((para, idx) => (
@@ -202,9 +190,9 @@ export function NewsClient({ initialArticles }: NewsClientProps) {
                 ))}
               </div>
             </div>
-          </div>
-        </div>
-      )}
+          </DialogContent>
+        )}
+      </Dialog>
     </>
   )
 }

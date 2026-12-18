@@ -27,11 +27,17 @@ export function ScrollReveal() {
           }
         }
       },
-      { threshold: 0.12, rootMargin: '0px 0px -8% 0px' },
+      { threshold: 0, rootMargin: '0px' },
     )
 
-    nodes.forEach((n) => io.observe(n))
-    return () => io.disconnect()
+    nodes.forEach((n) => {
+      n.classList.add('reveal-pending')
+      io.observe(n)
+    })
+    return () => {
+      io.disconnect()
+      nodes.forEach(n => n.classList.remove('reveal-pending'))
+    }
   }, [])
 
   return null

@@ -23,7 +23,8 @@ export const metadata: Metadata = {
   },
 }
 
-export default async function NewsPage() {
+export default async function NewsPage({ searchParams }: { searchParams: Promise<{ article?: string }> }) {
+  const { article } = await searchParams
   let articles: Article[] = []
 
   try {
@@ -71,7 +72,7 @@ export default async function NewsPage() {
       />
       <Navbar />
       <main className="flex-grow">
-        <NewsClient initialArticles={articles} />
+        <NewsClient key={article || 'news'} initialArticles={articles} initialArticleId={article} />
       </main>
       <Footer />
     </div>

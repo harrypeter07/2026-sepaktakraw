@@ -60,7 +60,7 @@ export function AboutClient() {
         />
 
         {/* ─── MISSION & VISION ─── */}
-        <section className="py-16 sm:py-24 bg-white">
+        <section className="py-11 sm:py-16 bg-white">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
               {/* Mission */}
@@ -117,10 +117,10 @@ export function AboutClient() {
         </section>
 
         {/* ─── CORE VALUES ─── */}
-        <section className="py-16 sm:py-24 bg-slate-50">
+        <section className="py-11 sm:py-16 bg-slate-50">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="reveal mx-auto mb-14 max-w-2xl text-center">
-              <span className="text-[#2563eb] text-[10px] font-black uppercase tracking-[0.3em]">
+              <span className="text-[#2563eb] text-xs font-semibold tracking-wide">
                 Core Principles
               </span>
               <h2 className="mt-3 text-3xl sm:text-4xl font-black uppercase text-[#0A0F1E] tracking-tight">
@@ -133,7 +133,7 @@ export function AboutClient() {
                 return (
                   <div
                     key={v.key}
-                    className="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-7 transition-all duration-300 hover:-translate-y-1.5 hover:border-blue-200 hover:shadow-xl"
+                    className="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-7 transition-colors hover:border-amber-500"
                   >
                     <div className="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-gradient-to-r from-[#2563eb] to-[#38bdf8] transition-transform duration-300 group-hover:scale-x-100 rounded-t-2xl" />
                     <div className="mb-5 inline-flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-[#2563eb] group-hover:bg-[#2563eb] group-hover:text-white transition duration-300">
@@ -151,10 +151,10 @@ export function AboutClient() {
         </section>
 
         {/* ─── JOURNEY / TIMELINE ─── */}
-        <section className="py-16 sm:py-24 bg-white">
+        <section className="py-11 sm:py-16 bg-white">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="reveal mx-auto mb-14 max-w-2xl text-center">
-              <span className="text-[#2563eb] text-[10px] font-black uppercase tracking-[0.3em]">
+              <span className="text-[#2563eb] text-xs font-semibold tracking-wide">
                 Timeline
               </span>
               <h2 className="mt-3 text-3xl sm:text-4xl font-black uppercase text-[#0A0F1E] tracking-tight">
@@ -203,10 +203,10 @@ export function AboutClient() {
         </section>
 
         {/* ─── GOVERNANCE & AFFILIATIONS ─── */}
-        <section className="py-16 sm:py-24 bg-slate-50 border-y border-slate-200">
+        <section className="py-11 sm:py-16 bg-slate-50 border-y border-slate-200">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="reveal mx-auto mb-12 max-w-2xl text-center">
-              <span className="text-[#2563eb] text-[10px] font-black uppercase tracking-[0.3em]">
+              <span className="text-[#2563eb] text-xs font-semibold tracking-wide">
                 Official Authority
               </span>
               <h2 className="mt-2 text-3xl sm:text-4xl font-black uppercase text-[#0A0F1E] tracking-tight">
@@ -289,7 +289,7 @@ export function AboutClient() {
 
             {/* Official Leadership & Technical Staff */}
             <div className="reveal mx-auto mb-10 max-w-2xl text-center">
-              <span className="text-[#2563eb] text-[10px] font-black uppercase tracking-[0.3em]">
+              <span className="text-[#2563eb] text-xs font-semibold tracking-wide">
                 Leadership Council
               </span>
               <h3 className="mt-2 text-2xl sm:text-3xl font-black uppercase text-[#0A0F1E] tracking-tight">
@@ -355,7 +355,7 @@ export function AboutClient() {
         {/* ─── PHOTO GALLERY ─── */}
         <section className="bg-[#1d4ed8] py-16 sm:py-20">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-10">
-            <span className="text-[#38bdf8] text-[10px] font-black uppercase tracking-[0.3em]">
+            <span className="text-[#38bdf8] text-xs font-semibold tracking-wide">
               Gallery
             </span>
             <h2 className="mt-2 text-3xl sm:text-4xl font-black uppercase text-white tracking-tight">
@@ -391,7 +391,7 @@ export function AboutClient() {
           <div className="absolute inset-0 bg-gradient-to-t from-[#1d4ed8] via-[#1d4ed8]/85 to-[#1d4ed8]/45 -z-10" />
 
           <div className="relative z-10 max-w-3xl mx-auto px-4 text-center sm:px-6">
-            <span className="text-[#93c5fd] text-[10px] font-black uppercase tracking-[0.3em]">
+            <span className="text-[#93c5fd] text-xs font-semibold tracking-wide">
               Join Us
             </span>
             <h2 className="mt-3 text-3xl sm:text-4xl font-black uppercase text-white tracking-tight">

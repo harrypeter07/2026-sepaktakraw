@@ -123,7 +123,7 @@ export default function MediaGalleryAdminPage() {
   return (
     <div className="flex-1 flex flex-col h-full overflow-hidden">
       {/* Topbar Header */}
-      <header className="h-16 border-b bg-white flex items-center justify-between px-6 shrink-0 shadow-sm">
+      <header className="min-h-16 border-b bg-white flex flex-wrap gap-2 items-center justify-between px-3 py-3 sm:px-6 shrink-0 shadow-sm">
         <div>
           <h1 className="font-bold text-slate-800 text-lg sm:text-xl">Media Management Hub</h1>
         </div>
@@ -139,7 +139,7 @@ export default function MediaGalleryAdminPage() {
       </header>
 
       {/* Main content pane */}
-      <div className="flex-1 overflow-y-auto p-6 md:p-8 bg-slate-50/50 space-y-6">
+      <div className="flex-1 overflow-y-auto p-3 sm:p-6 md:p-8 bg-slate-50/50 space-y-6">
         
         {/* Upload Widget */}
         <div className="bg-white border rounded-xl p-6 shadow-sm space-y-4 max-w-5xl mx-auto">

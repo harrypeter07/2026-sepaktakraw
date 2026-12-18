@@ -3,9 +3,9 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import Navbar from '@/components/navbar'
 import Footer from '@/components/footer'
-import districtsData from '@/lib/districts.json'
-import recordsData from '@/lib/msta-records.json'
-import registeredPlayersData from '@/lib/registered-players.json'
+import { getPodiumResults, getDistrictAssociations } from '@/lib/championship-records-server'
+import { calculateTallies } from '@/lib/championship-records'
+import { getPlayerRegistry } from '@/lib/player-registry'
 import {
   TeamManager,
   PlayerManager,
@@ -29,8 +29,8 @@ import { getCdnUrl } from '@/lib/cdn-image'
 
 export const revalidate = 3600
 
-export function generateStaticParams() {
-  return districtsData.map((d) => ({
+export async function generateStaticParams() {
+  return (await getDistrictAssociations()).map((d) => ({
     id: d.id,
   }))
 }
@@ -43,7 +43,7 @@ export async function generateMetadata({
   params,
 }: DistrictPageProps): Promise<Metadata> {
   const { id } = await params
-  const district = districtsData.find((d) => d.id === id)
+  const district = (await getDistrictAssociations()).find((d) => d.id === id)
 
   if (!district) {
     return {
@@ -52,7 +52,7 @@ export async function generateMetadata({
   }
 
   const title = `${district.name} - Officials, Teams & Medals | MSTA`
-  const description = `Official profile of ${district.name} (${district.district} District, ${district.region} Region). View committee officials, registered athletes, state championship medals, and affiliated clubs.`
+  const description = `Official profile of ${district.name} (${district.district} District). View committee officials, registered athletes, state championship medals, and affiliated clubs.`
 
   return {
     title,
@@ -95,24 +95,25 @@ const DISTRICT_BANNERS: Record<string, string> = {
 
 export default async function DistrictDetailPage({ params }: DistrictPageProps) {
   const { id } = await params
-  const district = districtsData.find((d) => d.id === id)
+  const district = (await getDistrictAssociations()).find((d) => d.id === id)
 
   if (!district) {
     notFound()
   }
 
-  const [allTeams, allPlayers, allTournaments, allMatches] = await Promise.all([
+  const [allTeams, allPlayers, allTournaments, allMatches, podiumRecords] = await Promise.all([
     TeamManager.getAll(),
     PlayerManager.getAll(),
     TournamentManager.getAll(),
     MatchManager.getAll(),
+    getPodiumResults(),
   ])
 
   const districtNameLower = district.district.toLowerCase()
   const districtIdLower = district.id.toLowerCase()
 
   // Match medal tally from MSTA records
-  const distTally = recordsData.tallies.find((t) => {
+  const distTally = calculateTallies(podiumRecords).find((t) => {
     const tNorm = t.district.toLowerCase()
     return (
       tNorm === districtNameLower ||
@@ -123,7 +124,7 @@ export default async function DistrictDetailPage({ params }: DistrictPageProps) 
   })
 
   // Match podium finishes from MSTA records (2021-2026)
-  const distPodiums = recordsData.podiumRecords.filter((p) => {
+  const distPodiums = podiumRecords.filter((p) => {
     const pNorm = p.district.toLowerCase()
     return (
       pNorm === districtNameLower ||
@@ -134,11 +135,11 @@ export default async function DistrictDetailPage({ params }: DistrictPageProps) 
   })
 
   // Match registered athletes from sanitized state URN roster
-  const distRegistered = registeredPlayersData.filter((p: any) => {
+  const distRegistered = getPlayerRegistry(allPlayers).filter(p => {
     const dNorm = (p.district || '').toLowerCase()
     return (
       dNorm === districtNameLower ||
-      districtNameLower.includes(dNorm) ||
+      (dNorm.length > 0 && districtNameLower.includes(dNorm)) ||
       dNorm.includes(districtNameLower) ||
       (districtIdLower === 'aurangabad' && dNorm.includes('sambhaji'))
     )
@@ -224,7 +225,7 @@ export default async function DistrictDetailPage({ params }: DistrictPageProps) 
 
       <main className="flex-grow pb-16">
         {/* Header Hero Area */}
-        <section className="bg-slate-950 text-white py-16 sm:py-20 relative overflow-hidden">
+        <section className="bg-slate-950 text-white py-16 sm:py-20 relative isolate overflow-hidden">
           {/* Large background sports photo with dark sports overlay */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -246,7 +247,7 @@ export default async function DistrictDetailPage({ params }: DistrictPageProps) 
               <div className="w-32 h-32 md:w-36 md:h-36 rounded-full bg-white flex items-center justify-center p-3 overflow-hidden shadow-2xl border border-white/10 shrink-0">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={getCdnUrl(district.logo)}
+                  src={getCdnUrl(district.logo || '/msta-logo.png')}
                   alt={district.name}
                   className="h-full w-full object-contain"
                 />
@@ -256,10 +257,10 @@ export default async function DistrictDetailPage({ params }: DistrictPageProps) 
               <div className="text-center md:text-left space-y-3">
                 <div className="flex flex-wrap items-center justify-center md:justify-start gap-2">
                   <Badge className="bg-accent text-accent-foreground hover:bg-accent border-none text-[10px] font-extrabold uppercase tracking-wider px-3 py-1">
-                    {district.region} Region
+                    {district.region ? `${district.region} Region` : 'Region not recorded'}
                   </Badge>
                   <Badge className="bg-green-500/20 text-green-300 border-green-500/30 border text-[10px] font-bold px-3 py-1">
-                    {district.status} Unit
+                    {district.listedInAffiliationRegister ? 'Listed in affiliation records' : 'Existing district profile'}
                   </Badge>
                 </div>
                 <h1 className="text-3xl md:text-4xl lg:text-5xl font-black uppercase tracking-tight leading-tight max-w-4xl text-white">
@@ -273,7 +274,7 @@ export default async function DistrictDetailPage({ params }: DistrictPageProps) 
                   <span className="flex items-center gap-1.5">
                     <Mail size={16} className="text-accent" />
                     <a href={`mailto:${district.email}`} className="hover:underline">
-                      {district.email}
+                      {district.email || 'Contact details not supplied'}
                     </a>
                   </span>
                 </div>
@@ -323,7 +324,7 @@ export default async function DistrictDetailPage({ params }: DistrictPageProps) 
                       President
                     </span>
                     <p className="font-extrabold text-foreground text-sm mt-0.5">
-                      {district.president}
+                      {district.president || 'Not supplied'}
                     </p>
                   </div>
                   <div>
@@ -331,7 +332,7 @@ export default async function DistrictDetailPage({ params }: DistrictPageProps) 
                       Secretary
                     </span>
                     <p className="font-extrabold text-foreground text-sm mt-0.5">
-                      {district.secretary}
+                      {district.secretary || 'Not supplied'}
                     </p>
                   </div>
                   <div>
@@ -339,7 +340,7 @@ export default async function DistrictDetailPage({ params }: DistrictPageProps) 
                       Treasurer
                     </span>
                     <p className="font-extrabold text-foreground text-sm mt-0.5">
-                      {district.treasurer}
+                      {district.treasurer || 'Not supplied'}
                     </p>
                   </div>
                 </div>
@@ -352,15 +353,8 @@ export default async function DistrictDetailPage({ params }: DistrictPageProps) 
                   MSTA Affiliation
                 </h3>
                 <div className="space-y-3 text-xs text-muted-foreground leading-relaxed">
-                  <p>
-                    The <strong>{district.name}</strong> is a registered and affiliated district
-                    unit of the <strong>Maharashtra Sepaktakraw Association (MSTA)</strong>.
-                  </p>
-                  <p>
-                    As an active member unit, this association is responsible for organizing
-                    district-level trials, registering local clubs/players, and coordinating
-                    representation in Maharashtra State Championships.
-                  </p>
+                  <p>{district.listedInAffiliationRegister ? 'This district is named in the supplied MSTA affiliation register.' : 'This existing district profile is retained for historical information.'}</p>
+                  <p>Current affiliation payment and status details were not supplied.</p>
                 </div>
               </div>
             </div>
@@ -373,7 +367,7 @@ export default async function DistrictDetailPage({ params }: DistrictPageProps) 
                   <div>
                     <h2 className="text-xl font-black uppercase text-foreground flex items-center gap-2">
                       <Trophy size={20} className="text-amber-500" />
-                      State Championship Honors (2021–2026)
+                      State Championship Honors
                     </h2>
                     <p className="text-xs text-muted-foreground font-medium mt-0.5">
                       Podium finishes won by {district.name} in Maharashtra State Championships
@@ -447,7 +441,7 @@ export default async function DistrictDetailPage({ params }: DistrictPageProps) 
                   <div className="text-center py-8 bg-background/50 rounded-xl border border-dashed border-border px-4">
                     <Medal className="h-8 w-8 text-muted-foreground/60 mx-auto mb-2" />
                     <p className="text-xs font-semibold text-muted-foreground">
-                      No state championship podiums recorded for this district in 2021–2026.
+                      No state championship podiums recorded for this district.
                     </p>
                   </div>
                 )}
@@ -500,7 +494,7 @@ export default async function DistrictDetailPage({ params }: DistrictPageProps) 
                               {ath.jerseyNumber ? `#${ath.jerseyNumber}` : '-'}
                             </td>
                             <td className="py-2.5 px-3 text-right font-mono font-bold text-blue-600 text-[11px]">
-                              {ath.urn}
+                              {ath.ndstaCode ? `NDSTA-${ath.ndstaCode}` : ath.urn}
                             </td>
                           </tr>
                         ))}

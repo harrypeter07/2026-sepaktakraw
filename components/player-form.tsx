@@ -4,11 +4,11 @@ import { useState } from 'react'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { ImageUpload } from '@/components/image-upload'
-import { X } from 'lucide-react'
+import type { PlayerRegistryData } from '@/lib/data-manager'
 
 interface PlayerFormProps {
   onClose: () => void
-  onSubmit: (data: PlayerFormData) => void
+  onSubmit: (data: PlayerFormData) => Promise<void>
   initialData?: PlayerFormData
   teams: string[]
 }
@@ -21,11 +21,13 @@ export interface PlayerFormData {
   height?: string
   weight?: string
   photoUrl?: string
+  registryData?: PlayerRegistryData | null
 }
 
 const POSITIONS = ['Tekong', 'Killer', 'Feeder']
 
 export function PlayerForm({ onClose, onSubmit, initialData, teams }: PlayerFormProps) {
+  const [saving, setSaving] = useState(false)
   const [formData, setFormData] = useState<PlayerFormData>(
     initialData || {
       name: '',
@@ -38,30 +40,20 @@ export function PlayerForm({ onClose, onSubmit, initialData, teams }: PlayerForm
     }
   )
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (formData.name && formData.position && formData.team && formData.jerseyNumber) {
-      onSubmit(formData)
-      onClose()
+    if (saving || !formData.name || !formData.position || !formData.team || !formData.jerseyNumber) return
+    setSaving(true)
+    try {
+      await onSubmit(formData)
+    } finally {
+      setSaving(false)
     }
   }
 
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-      <Card className="w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl">
-        <div className="flex items-center justify-between p-6 border-b sticky top-0 bg-card z-10">
-          <h2 className="text-2xl font-bold">
-            {initialData ? 'Edit Player' : 'Add Player'}
-          </h2>
-          <button
-            onClick={onClose}
-            className="p-1 hover:bg-muted rounded-md"
-          >
-            <X size={24} />
-          </button>
-        </div>
-
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+    <Card className="w-full rounded-xl border-slate-200 bg-white shadow-none">
+        <form onSubmit={handleSubmit} className="space-y-5 px-4 sm:px-6">
           <ImageUpload
             label="Player Photo"
             folder="players"
@@ -70,90 +62,102 @@ export function PlayerForm({ onClose, onSubmit, initialData, teams }: PlayerForm
             onChange={(url) => setFormData({ ...formData, photoUrl: url })}
           />
 
-          <div>
-            <label className="block text-sm font-medium mb-2">Player Name</label>
+          <label className="block space-y-1.5 text-sm font-semibold text-slate-700">Player Name
             <input
               type="text"
               value={formData.name}
               onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-              className="w-full px-3 py-2 border border-border rounded-md bg-background focus:outline-none focus:ring-2 focus:ring-accent"
+              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-base font-normal outline-none focus:border-[#946126] focus:ring-2 focus:ring-[#946126]/25 sm:text-sm"
               required
             />
-          </div>
+          </label>
 
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium mb-2">Position</label>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <label className="block space-y-1.5 text-sm font-semibold text-slate-700">Position
               <select
                 value={formData.position}
                 onChange={(e) => setFormData({ ...formData, position: e.target.value })}
-                className="w-full px-3 py-2 border border-border rounded-md bg-background focus:outline-none focus:ring-2 focus:ring-accent"
+                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-base font-normal outline-none focus:border-[#946126] focus:ring-2 focus:ring-[#946126]/25 sm:text-sm"
                 required
               >
                 {POSITIONS.map(pos => (
                   <option key={pos} value={pos}>{pos}</option>
                 ))}
               </select>
-            </div>
-            <div>
-              <label className="block text-sm font-medium mb-2">Jersey Number</label>
+            </label>
+            <label className="block space-y-1.5 text-sm font-semibold text-slate-700">Jersey Number
               <input
                 type="number"
                 value={formData.jerseyNumber}
                 onChange={(e) => setFormData({ ...formData, jerseyNumber: e.target.value })}
-                className="w-full px-3 py-2 border border-border rounded-md bg-background focus:outline-none focus:ring-2 focus:ring-accent"
+                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-base font-normal outline-none focus:border-[#946126] focus:ring-2 focus:ring-[#946126]/25 sm:text-sm"
                 required
               />
-            </div>
+            </label>
           </div>
 
-          <div>
-            <label className="block text-sm font-medium mb-2">Team</label>
+          <label className="block space-y-1.5 text-sm font-semibold text-slate-700">Team
             <select
               value={formData.team}
               onChange={(e) => setFormData({ ...formData, team: e.target.value })}
-              className="w-full px-3 py-2 border border-border rounded-md bg-background focus:outline-none focus:ring-2 focus:ring-accent"
+              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-base font-normal outline-none focus:border-[#946126] focus:ring-2 focus:ring-[#946126]/25 sm:text-sm"
               required
             >
               {teams.map(team => (
                 <option key={team} value={team}>{team}</option>
               ))}
             </select>
-          </div>
+          </label>
 
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium mb-2">Height (optional)</label>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <label className="block space-y-1.5 text-sm font-semibold text-slate-700">Height (optional)
               <input
                 type="text"
                 placeholder="e.g., 6&apos;2&quot;"
                 value={formData.height || ''}
                 onChange={(e) => setFormData({ ...formData, height: e.target.value })}
-                className="w-full px-3 py-2 border border-border rounded-md bg-background focus:outline-none focus:ring-2 focus:ring-accent"
+                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-base font-normal outline-none focus:border-[#946126] focus:ring-2 focus:ring-[#946126]/25 sm:text-sm"
               />
-            </div>
-            <div>
-              <label className="block text-sm font-medium mb-2">Weight (optional)</label>
+            </label>
+            <label className="block space-y-1.5 text-sm font-semibold text-slate-700">Weight (optional)
               <input
                 type="text"
                 placeholder="e.g., 82 kg"
                 value={formData.weight || ''}
                 onChange={(e) => setFormData({ ...formData, weight: e.target.value })}
-                className="w-full px-3 py-2 border border-border rounded-md bg-background focus:outline-none focus:ring-2 focus:ring-accent"
+                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-base font-normal outline-none focus:border-[#946126] focus:ring-2 focus:ring-[#946126]/25 sm:text-sm"
               />
-            </div>
+            </label>
           </div>
+
+          <fieldset className="border rounded-lg p-3 sm:p-4 space-y-3">
+            <legend className="px-1 text-sm font-semibold">Registration information</legend>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {([
+                ['urn', 'URN'],
+                ['ndstaCode', 'NDSTA local code'],
+                ['district', 'District'],
+                ['division', 'Division'],
+                ['gender', 'Gender'],
+                ['birthYear', 'Birth year'],
+              ] as const).map(([key, label]) => (
+                <label key={key} className="block space-y-1 text-sm font-medium">
+                  {label}
+                  <input className="w-full rounded-md border bg-background px-3 py-2" value={formData.registryData?.[key] ?? ''} onChange={event => setFormData(previous => ({ ...previous, registryData: { ...previous.registryData, [key]: event.target.value } }))} />
+                </label>
+              ))}
+            </div>
+          </fieldset>
 
           <div className="flex gap-3 justify-end pt-4">
             <Button type="button" variant="outline" onClick={onClose}>
               Cancel
             </Button>
-            <Button type="submit" className="bg-accent hover:bg-accent/90 text-accent-foreground">
-              {initialData ? 'Update' : 'Add'} Player
+            <Button type="submit" disabled={saving} className="bg-[#101c2e] text-white hover:bg-[#1d3553]">
+              {saving ? 'Saving…' : initialData ? 'Update Player' : 'Add Player'}
             </Button>
           </div>
         </form>
-      </Card>
-    </div>
+    </Card>
   )
 }

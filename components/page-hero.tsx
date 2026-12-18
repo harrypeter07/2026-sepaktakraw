@@ -24,33 +24,33 @@ export function PageHero({ imageKey, kicker, title, subtitle }: PageHeroProps) {
   const displaySubtitle = subtitleKey ? txt(subtitleKey, subtitle) : subtitle
 
   return (
-    <section className="relative overflow-hidden bg-slate-950 text-white min-h-[46vh] sm:min-h-[50vh] flex items-end">
+    <section className="relative isolate overflow-hidden bg-[#101c2e] text-white min-h-[240px] sm:min-h-[310px] flex items-center">
       {displayImage ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={getCdnUrl(displayImage)}
           alt={imageKey ? alt(imageKey, '') : 'Section banner'}
-          className="absolute inset-0 -z-20 h-full w-full object-cover select-none brightness-90 transition-transform duration-1000 scale-100 hover:scale-105"
+          className="absolute inset-0 -z-20 h-full w-full object-cover object-center opacity-75"
         />
       ) : (
         <div className="absolute inset-0 -z-20 bg-[linear-gradient(rgba(37,99,235,0.10)_1px,transparent_1px),linear-gradient(90deg,rgba(37,99,235,0.10)_1px,transparent_1px)] bg-[size:48px_48px]" />
       )}
       {/* Sleek sports cinematic vignette overlay — vivid image, high contrast text */}
-      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-slate-950/90 via-slate-950/60 to-slate-950/20" />
-      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-slate-950/95 via-slate-950/30 to-slate-950/40" />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#101c2e] via-[#101c2e]/80 to-[#101c2e]/20" />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#101c2e]/75 via-transparent to-transparent" />
 
-      <div className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8 relative z-10">
+      <div className="mx-auto w-full max-w-7xl px-5 py-10 sm:px-8 sm:py-16 lg:px-10 relative z-10">
         {kicker && (
-          <span className="text-[#38bdf8] text-[10px] sm:text-xs font-black uppercase tracking-[0.3em] mb-4 inline-flex items-center gap-2">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#38bdf8] animate-pulse" />
+          <span className="text-amber-300 text-xs sm:text-sm font-semibold tracking-wide mb-4 inline-flex items-center gap-2">
+            <span className="h-1.5 w-1.5 rounded-full bg-amber-300" />
             {kicker}
           </span>
         )}
-        <h1 className="text-4xl font-black uppercase leading-tight tracking-tighter text-white sm:text-5xl lg:text-6xl max-w-3xl drop-shadow-md">
+        <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl lg:text-6xl max-w-3xl drop-shadow-md">
           {displayTitle}
         </h1>
         {displaySubtitle && (
-          <p className="mt-5 max-w-2xl text-base sm:text-lg text-white/80 font-medium leading-relaxed drop-shadow-sm">
+          <p className="mt-5 max-w-2xl text-base sm:text-lg text-slate-100 leading-relaxed drop-shadow-sm">
             {displaySubtitle}
           </p>
         )}

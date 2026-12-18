@@ -28,9 +28,9 @@ export default async function AdminLoginPage() {
   }
 
   return (
-    <main className="grid min-h-screen lg:grid-cols-2">
+    <main className="grid min-h-dvh lg:grid-cols-2">
       {/* Brand panel */}
-      <aside className="relative hidden overflow-hidden bg-primary p-12 text-primary-foreground lg:flex lg:flex-col lg:justify-between">
+      <aside className="relative hidden overflow-hidden bg-[#101c2e] p-12 text-white lg:flex lg:flex-col lg:justify-between">
         <div className="absolute inset-0 -z-10 spotlight" />
         <Link href="/" className="inline-flex items-center gap-2 font-bold text-xl">
           <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent text-accent-foreground">
@@ -56,7 +56,7 @@ export default async function AdminLoginPage() {
       </aside>
 
       {/* Form panel */}
-      <section className="flex flex-col items-center justify-center bg-background px-6 py-16">
+      <section className="flex flex-col items-center justify-center bg-[#f8f7f3] px-4 py-10 sm:px-6 sm:py-16">
         <div className="w-full max-w-md">
           <Link
             href="/"
@@ -65,7 +65,7 @@ export default async function AdminLoginPage() {
             <ArrowLeft className="h-4 w-4" /> Back to website
           </Link>
 
-          <div className="rounded-xl border border-border bg-card p-8 shadow-2xl">
+          <div className="rounded-xl border border-slate-200 bg-white p-5 sm:p-8">
             <AdminLoginForm />
           </div>
 

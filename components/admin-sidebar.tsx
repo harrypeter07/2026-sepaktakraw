@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useAuth } from '@/lib/auth-context'
@@ -16,13 +16,23 @@ export function AdminSidebar() {
 
   const navItems = [
     { id: 'tournaments', label: 'Tournaments', href: '/admin/tournaments', icon: Trophy },
+    { id: 'districts', label: 'District Directory', href: '/admin/districts', icon: Users },
+    { id: 'records', label: 'Championship Records', href: '/admin/records', icon: Trophy },
     { id: 'teams', label: 'Teams', href: '/admin/teams', icon: Users },
     { id: 'players', label: 'Players', icon: User, href: '/admin/players' },
     { id: 'news', label: 'News & Articles', icon: Newspaper, href: '/admin/news' },
     { id: 'forms', label: 'Form Builder', icon: FileText, href: '/admin/forms' },
     { id: 'responses', label: 'Form Responses', icon: MessageSquare, href: '/admin/responses' },
+    { id: 'site', label: 'Site Content', href: '/admin/site', icon: Settings },
     { id: 'media', label: 'Media Gallery', icon: Image, href: '/admin/media' },
   ] as const
+
+  useEffect(() => {
+    if (!open) return
+    const close = (event: KeyboardEvent) => { if (event.key === 'Escape') setOpen(false) }
+    window.addEventListener('keydown', close)
+    return () => window.removeEventListener('keydown', close)
+  }, [open])
 
   const isActive = (href: string) => pathname?.startsWith(href)
 
@@ -32,12 +42,13 @@ export function AdminSidebar() {
       <div className="md:hidden fixed top-0 left-0 right-0 h-16 bg-white border-b flex items-center justify-between px-6 z-30 shadow-sm shrink-0">
         <div className="flex items-center gap-3">
           <button 
+            aria-label="Open admin navigation" aria-expanded={open}
             onClick={() => setOpen(true)} 
             className="p-2 hover:bg-slate-100 rounded-md text-slate-600 border shrink-0"
           >
             <Menu size={20} />
           </button>
-          <h2 className="font-bold text-slate-800 text-lg leading-none">MSA Admin</h2>
+          <h2 className="font-bold text-slate-800 text-lg leading-none">MSTA Admin</h2>
         </div>
         <Link 
           href="/" 
@@ -47,9 +58,10 @@ export function AdminSidebar() {
         </Link>
       </div>
 
+      {open && <button aria-label="Close navigation" className="fixed inset-0 z-40 bg-black/40 md:hidden" onClick={() => setOpen(false)} />}
       {/* Main Sidebar Element */}
-      <aside className={`fixed inset-y-0 left-0 z-50 flex flex-col h-full bg-slate-900 text-slate-100 w-64 border-r border-slate-800 transition-all duration-300 transform md:relative md:translate-x-0 ${
-        open ? 'translate-x-0' : '-translate-x-full'
+      <aside className={`fixed inset-y-0 left-0 z-50 flex flex-col h-full shrink-0 bg-[#101c2e] text-slate-100 w-64 border-r border-slate-800 motion-safe:transition-transform motion-safe:duration-200 transform md:relative md:translate-x-0 ${
+        open ? 'visible translate-x-0' : 'invisible -translate-x-full md:visible'
       }`}>
         {/* Header */}
         <div className="h-16 px-6 border-b border-slate-800 flex items-center justify-between bg-slate-950/20 shrink-0">
@@ -58,11 +70,11 @@ export function AdminSidebar() {
               <ShieldCheck size={20} />
             </div>
             <div>
-              <h2 className="font-bold text-base leading-none">MSA Panel</h2>
-              <span className="text-[9px] text-slate-400 font-bold tracking-wider uppercase mt-1 block">Management Panel</span>
+              <h2 className="font-bold text-base leading-none">MSTA Admin</h2>
             </div>
           </div>
           <button 
+            aria-label="Close admin navigation"
             onClick={() => setOpen(false)} 
             className="md:hidden p-1.5 hover:bg-slate-800 rounded-lg transition"
           >
@@ -112,7 +124,7 @@ export function AdminSidebar() {
             className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-800 hover:bg-red-950/30 hover:text-red-400 text-sm font-bold rounded-lg text-slate-300 hover:bg-slate-700 transition"
           >
             <LogOut size={16} /> 
-            Logout Panel
+            Sign out
           </button>
         </div>
       </aside>

@@ -2,324 +2,148 @@ import Link from 'next/link'
 import Navbar from '@/components/navbar'
 import Footer from '@/components/footer'
 import { HeroScrollSequence } from '@/components/hero-scroll-sequence'
-import { ScrollReveal } from '@/components/scroll-reveal'
 import { HomeGalleryCarousel } from '@/components/home-gallery-carousel'
-import { Trophy, Users, Zap, Target, ArrowRight, Calendar } from 'lucide-react'
-import siteContent from '@/lib/site-content.json'
+import { ArrowRight, ArrowUpRight, CalendarDays, MapPin, Trophy, Users, Activity } from 'lucide-react'
+import { getPublicSiteSettings } from '@/lib/site-settings-server'
 import { getCdnUrl } from '@/lib/cdn-image'
 import {
-  TeamManager,
-  PlayerManager,
-  TournamentManager,
-  ArticleManager,
-  ARTICLE_CATEGORY_LABELS,
-  articleExcerpt,
-  articleDate,
+  TeamManager, PlayerManager, TournamentManager, ArticleManager,
+  ARTICLE_CATEGORY_LABELS, articleExcerpt, articleDate,
 } from '@/lib/data-manager'
 
-// ISR: Cache pre-rendered page at the edge for 1 hour, revalidating in background.
 export const revalidate = 3600
 
-const GALLERY_IMAGES = [
-  { key: 'home.gallery_1', alt: 'Athlete in action', fallback: '/hero/gallery_1.jpg' },
-  { key: 'home.gallery_2', alt: 'Sports kick', fallback: '/hero/gallery_2.jpg' },
-  { key: 'home.gallery_3', alt: 'Athletic performance', fallback: '/hero/gallery_3.jpg' },
-  { key: 'home.gallery_4', alt: 'Tournament play', fallback: '/hero/gallery_4.jpg' },
-  { key: 'home.gallery_5', alt: 'Sports competition', fallback: '/hero/gallery_5.jpg' },
-  { key: 'home.gallery_6', alt: 'Championship match', fallback: '/hero/gallery_6.jpg' },
-  { key: 'home.gallery_7', alt: 'Team sports', fallback: '/hero/gallery_7.jpg' },
-  { key: 'home.gallery_8', alt: 'Training session', fallback: '/hero.jpg' },
-  { key: 'home.gallery_9', alt: 'Youth players', fallback: '/team.jpg' },
+const pathways = [
+  { href: '/tournaments', icon: Trophy, title: 'Tournaments', action: 'View tournaments' },
+  { href: '/teams', icon: Users, title: 'Teams', action: 'Browse teams' },
+  { href: '/players', icon: Activity, title: 'Player development', action: 'Find athletes' },
+  { href: '/districts', icon: MapPin, title: 'District associations', action: 'Find your district' },
 ]
 
-const FOCUS_AREAS = [
-  {
-    icon: Trophy,
-    title: 'Tournaments',
-    desc: 'Competitive state events showcasing athlete talent and team excellence across Maharashtra.',
-  },
-  {
-    icon: Users,
-    title: 'Team Management',
-    desc: 'Supporting affiliated district units in grassroots player scouting, logistics, and coaching.',
-  },
-  {
-    icon: Zap,
-    title: 'Player Development',
-    desc: 'Nurturing young talent and advancing athletic capabilities at Senior, Junior, and Sub-Junior levels.',
-  },
-  {
-    icon: Target,
-    title: 'Community Growth',
-    desc: 'Building a thriving Sepaktakraw sports ecosystem across all 36 districts of Maharashtra.',
-  },
+const gallery = [
+  { alt: 'Sepaktakraw athlete attempting a spike', fallback: '/hero/gallery_1.jpg' },
+  { alt: 'Sepaktakraw match near the net', fallback: '/hero/gallery_2.jpg' },
+  { alt: 'Athlete competing on an indoor court', fallback: '/hero/gallery_3.jpg' },
+  { alt: 'Players during a tournament', fallback: '/hero/gallery_4.jpg' },
+  { alt: 'Indoor sports competition', fallback: '/hero/gallery_5.jpg' },
+  { alt: 'Championship match', fallback: '/hero/gallery_6.jpg' },
+  { alt: 'Team sports', fallback: '/hero/gallery_7.jpg' },
+  { alt: 'Training session', fallback: '/hero.jpg' },
+  { alt: 'Players on court', fallback: '/team.jpg' },
 ]
 
 export default async function Home() {
-  // Server-side parallel fetch: 0ms client-side waterfall, instant HTML generation
-  const [teams, players, tournaments, articles] = await Promise.all([
-    TeamManager.getAll(),
-    PlayerManager.getAll(),
-    TournamentManager.getAll(),
-    ArticleManager.getPublished(),
+  const [teams, players, tournaments, articles, settings] = await Promise.all([
+    TeamManager.getAll(), PlayerManager.getAll(), TournamentManager.getAll(),
+    ArticleManager.getPublished(), getPublicSiteSettings(),
   ])
-
-  const stats = {
-    teams: teams.length,
-    players: players.length,
-    tournaments: tournaments.length,
-  }
-
   const news = articles.slice(0, 3)
-
-  const settings = siteContent as Record<string, any>
-  const heroTitle = settings['home.hero.title']?.text || 'Maharashtra Sepaktakraw'
-  const heroSubtitle =
-    settings['home.hero.subtitle']?.text ||
-    "Maharashtra's premier Sepaktakraw association — developing champions, building community."
-  const heroMediaType = settings['home.hero.media_type']?.text || 'image'
-  const heroImage = settings['home.hero.image']?.url || '/hero.jpg'
-  const aboutImage = settings['home.about.image']?.url || '/team.jpg'
-
-  const carouselItems = GALLERY_IMAGES.map((item) => ({
-    key: item.key,
-    alt: item.alt,
-    src: settings[item.key]?.url || item.fallback,
-    fallback: item.fallback,
-  }))
+  const stats = [
+    { value: teams.length, label: 'Registered teams', href: '/teams' },
+    { value: players.length, label: 'Athletes', href: '/players' },
+    { value: tournaments.length, label: 'Tournaments', href: '/tournaments' },
+  ]
+  const carouselItems = gallery.map((item, index) => {
+    const key = `home.gallery_${index + 1}`
+    return { ...item, key, alt: settings[key]?.alt || item.alt, src: settings[key]?.url || item.fallback }
+  })
 
   return (
     <>
       <Navbar />
-      <ScrollReveal />
-      <main className="flex flex-col min-h-screen bg-background overflow-x-clip">
-        {/* ─── HERO (scroll-driven sequence) ─── */}
+      <main id="main-content" className="bg-[#f8f7f3]">
         <HeroScrollSequence
-          title={heroTitle}
-          subtitle={heroSubtitle}
-          primaryCta={{ href: '/tournaments', label: 'View Tournaments' }}
-          secondaryCta={{ href: '/about', label: 'Learn More' }}
-          mediaType={heroMediaType}
-          imageSrc={heroImage}
+          title={settings['home.hero.title']?.text}
+          subtitle={settings['home.hero.subtitle']?.text}
+          mediaType={settings['home.hero.media_type']?.text}
+          imageSrc={settings['home.hero.image']?.url}
+          imageAlt={settings['home.hero.image']?.alt}
         />
 
-        {/* ─── HORIZONTAL GALLERY CAROUSEL ─── */}
-        <HomeGalleryCarousel items={carouselItems} />
+        <section aria-label="Association at a glance" className="border-b border-slate-200 bg-white">
+          <div className="mx-auto grid max-w-7xl grid-cols-3 divide-x divide-slate-200 px-3 sm:px-8 lg:px-10">
+            {stats.map(({ value, label, href }) => (
+              <Link key={href} href={href} className="group flex flex-col items-center gap-1 px-2 py-6 text-center text-[#101c2e] transition-colors hover:bg-slate-50 sm:py-8">
+                <span className="text-3xl font-extrabold tracking-tight tabular-nums sm:text-4xl">{value}</span>
+                <span className="flex items-center gap-1 text-xs font-medium text-slate-600 sm:text-sm">{label}<ArrowUpRight size={13} className="hidden sm:block" /></span>
+              </Link>
+            ))}
+          </div>
+        </section>
 
-        {/* ─── STATS BAND (Pre-rendered on Server - 0ms delay) ─── */}
-        <section className="bg-[#1d4ed8] py-16 sm:py-20 border-b border-white/5">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-3 gap-6 sm:gap-16 text-center">
-              {[
-                { label: 'Registered Teams', value: stats.teams },
-                { label: 'Verified Athletes', value: stats.players },
-                { label: 'Tournaments Held', value: stats.tournaments },
-              ].map((s) => (
-                <div key={s.label} className="rise-in">
-                  <div className="text-[clamp(2.5rem,8vw,5rem)] font-black text-white tracking-tighter leading-none">
-                    {s.value}
-                    <span className="text-[#93c5fd]">+</span>
-                  </div>
-                  <div className="mt-3 text-[9px] sm:text-xs font-black uppercase tracking-[0.2em] text-white/40">
-                    {s.label}
-                  </div>
-                </div>
-              ))}
+        <section className="mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-20 lg:px-10">
+          <h2 className="mb-7 text-3xl font-extrabold tracking-tight text-[#101c2e] sm:text-4xl">Explore MSTA</h2>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {pathways.map(({ href, icon: Icon, title, action }, index) => (
+              <Link key={href} href={href} className="group flex min-w-0 flex-col rounded-xl border border-slate-200 bg-white p-5 transition-colors hover:border-amber-500 sm:p-6">
+                <Icon size={21} className="mb-5 text-[#9a5009]" aria-hidden="true" />
+                <h3 className="text-lg font-bold tracking-tight text-[#101c2e]">{settings[`home.focus_${index + 1}.title`]?.text || title}</h3>
+                <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-600">{settings[`home.focus_${index + 1}.desc`]?.text}</p>
+                <span className="mt-5 flex items-center gap-2 text-sm font-bold text-[#183359]">{action}<ArrowRight size={15} /></span>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        <section className="border-y border-slate-200 bg-white">
+          <div className="mx-auto grid max-w-7xl items-center gap-8 px-5 py-12 sm:px-8 sm:py-16 lg:grid-cols-[0.95fr_1fr] lg:gap-16 lg:px-10">
+            <img
+              src={getCdnUrl(settings['home.about.image']?.url || '/editorial/sport-detail.webp')}
+              alt={settings['home.about.image']?.alt || 'Illustrative close-up of a woven sepaktakraw ball on an indoor court'}
+              loading="lazy"
+              className="aspect-[4/3] w-full rounded-xl object-cover object-[center_63%] lg:aspect-[5/4]"
+            />
+            <div className="max-w-xl">
+              <h2 className="text-3xl font-extrabold tracking-tight text-[#101c2e] sm:text-5xl">{settings['home.about.title']?.text}</h2>
+              <p className="mt-5 leading-relaxed text-slate-600">{settings['home.about.desc_1']?.text}</p>
+              <p className="mt-4 leading-relaxed text-slate-600">{settings['home.about.desc_2']?.text}</p>
+              <Link href="/about" className="mt-7 inline-flex items-center gap-2 rounded-lg bg-[#101c2e] px-5 py-3 text-sm font-semibold text-white hover:bg-[#1d3553]">
+                About the sport <ArrowRight size={16} />
+              </Link>
             </div>
           </div>
         </section>
 
-        {/* ─── ABOUT THE SPORT ─── */}
-        <section className="bg-white py-20 sm:py-28">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-2">
-              {/* Image */}
-              <div className="reveal relative order-2 lg:order-1">
-                <div className="relative h-[420px] sm:h-[520px] overflow-hidden rounded-2xl shadow-2xl">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={getCdnUrl(aboutImage)}
-                    alt="Sepaktakraw team training"
-                    loading="lazy"
-                    className="h-full w-full object-cover transition duration-700 hover:scale-105"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
-                  <div className="absolute bottom-6 left-6 right-6">
-                    <span className="text-[10px] font-black uppercase tracking-[0.25em] text-[#38bdf8]">
-                      Origin & Heritage
-                    </span>
-                    <p className="mt-1 text-sm font-extrabold text-white">
-                      Traditional Southeast Asian kick-volleyball sport dating back centuries.
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Text */}
-              <div className="reveal reveal-d1 order-1 lg:order-2 space-y-5">
-                <span className="text-[#2563eb] text-[10px] font-black uppercase tracking-[0.3em]">
-                  The Sport
-                </span>
-                <h2 className="text-4xl sm:text-5xl font-black uppercase leading-tight text-[#0A0F1E] tracking-tight">
-                  WHAT IS SEPAKTAKRAW?
-                </h2>
-                <div className="h-1 w-16 bg-gradient-to-r from-[#2563eb] to-[#38bdf8] rounded-full" />
-                <p className="text-slate-600 leading-relaxed text-base">
-                  Sepaktakraw is a high-speed Asian team sport combining football athleticism with volleyball geometry. Players use feet, knees, chest, and head to send a rattan/synthetic ball over a 1.52m net — performing gravity-defying Sunback spikes and Roll spikes.
-                </p>
-                <p className="text-slate-600 leading-relaxed text-base">
-                  The Maharashtra Sepaktakraw Association promotes this dynamic Olympic-style sport, develops athletes, and organises sanctioned championships across the state.
-                </p>
-                <Link
-                  href="/about"
-                  className="inline-flex items-center gap-2 rounded-full bg-[#1e3a8a] px-7 py-3.5 text-sm font-black text-white hover:bg-[#2563eb] transition-all mt-2 shadow-md hover:shadow-lg"
-                >
-                  Explore Our Mission <ArrowRight size={16} />
-                </Link>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ─── FOCUS AREAS ─── */}
-        <section className="bg-slate-50 py-20 sm:py-24 border-y border-slate-200">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="reveal mx-auto mb-14 max-w-2xl text-center">
-              <span className="text-[#2563eb] text-[10px] font-black uppercase tracking-[0.3em]">
-                What We Do
-              </span>
-              <h2 className="mt-3 text-3xl sm:text-4xl font-black uppercase text-[#0A0F1E] tracking-tight">
-                OUR FOCUS AREAS
-              </h2>
-            </div>
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              {FOCUS_AREAS.map(({ icon: Icon, title, desc }) => (
-                <div
-                  key={title}
-                  className="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-7 transition-all duration-300 hover:-translate-y-1.5 hover:border-blue-200 hover:shadow-xl"
-                >
-                  <div className="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-gradient-to-r from-[#2563eb] to-[#38bdf8] transition-transform duration-300 group-hover:scale-x-100 rounded-t-2xl" />
-                  <div className="mb-5 inline-flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-[#2563eb] group-hover:bg-[#2563eb] group-hover:text-white transition duration-300">
-                    <Icon className="h-5 w-5" />
-                  </div>
-                  <h3 className="mb-3 text-sm font-black uppercase tracking-wider text-[#0A0F1E]">
-                    {title}
-                  </h3>
-                  <p className="text-sm leading-relaxed text-slate-500">{desc}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ─── LATEST NEWS (Server-Rendered for SEO & 0ms LCP) ─── */}
         {news.length > 0 && (
-          <section className="bg-white py-20 sm:py-28">
-            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-              <div className="reveal flex items-end justify-between mb-12">
-                <div>
-                  <span className="text-[#2563eb] text-[10px] font-black uppercase tracking-[0.3em]">
-                    Latest
-                  </span>
-                  <h2 className="mt-2 text-3xl sm:text-4xl font-black uppercase text-[#0A0F1E] tracking-tight">
-                    NEWS & UPDATES
-                  </h2>
-                </div>
-                <Link
-                  href="/news"
-                  className="text-sm font-black text-[#2563eb] hover:text-blue-800 flex items-center gap-1 transition"
-                >
-                  All News <ArrowRight size={14} />
+          <section className="mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-20 lg:px-10">
+            <div className="mb-7 flex flex-wrap items-end justify-between gap-3">
+              <h2 className="text-3xl font-extrabold tracking-tight text-[#101c2e] sm:text-4xl">Latest news</h2>
+              <Link href="/news" className="inline-flex items-center gap-2 text-sm font-bold text-[#183359] hover:underline">All news <ArrowRight size={15} /></Link>
+            </div>
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {news.map(item => (
+                <Link href={`/news?article=${encodeURIComponent(item.id)}`} key={item.id} className="group flex min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white transition-colors hover:border-amber-500">
+                  <div className="relative aspect-[16/9] overflow-hidden bg-[#101c2e]">
+                    <img src={getCdnUrl(item.imageUrl || '/editorial/championship-court.webp')} alt="" loading="lazy" className="h-full w-full object-cover" />
+                  </div>
+                  <div className="flex flex-1 flex-col p-5 sm:p-6">
+                    <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-slate-600">
+                      <span className="font-semibold text-[#87510f]">{ARTICLE_CATEGORY_LABELS[item.category] || item.category}</span>
+                      <span className="inline-flex items-center gap-1"><CalendarDays size={13} />{articleDate(item)}</span>
+                    </div>
+                    <h3 className="mt-3 text-lg font-bold leading-snug tracking-tight text-[#101c2e] group-hover:underline">{item.title}</h3>
+                    <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-600">{articleExcerpt(item.content, 125)}</p>
+                    <span className="mt-5 flex items-center gap-2 text-sm font-bold text-[#183359]">Read update <ArrowRight size={15} /></span>
+                  </div>
                 </Link>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-                {news.map((item, i) => (
-                  <Link
-                    href="/news"
-                    key={item.id}
-                    className={`group block rounded-2xl overflow-hidden border border-slate-100 hover:border-blue-200 hover:shadow-xl transition-all duration-300 bg-white ${
-                      i === 0 ? 'md:col-span-2' : ''
-                    }`}
-                  >
-                    <div
-                      className={`relative overflow-hidden bg-gradient-to-br from-[#1e3a8a] to-[#2563eb] ${
-                        i === 0 ? 'h-56 sm:h-72' : 'h-44'
-                      }`}
-                    >
-                      {item.imageUrl && (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={getCdnUrl(item.imageUrl)}
-                          alt={item.title}
-                          loading="lazy"
-                          className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                        />
-                      )}
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
-                      <div className="absolute top-3.5 left-3.5">
-                        <span className="rounded-full bg-white/90 backdrop-blur-sm px-3 py-1 text-[10px] font-black uppercase tracking-wider text-[#1e3a8a]">
-                          {ARTICLE_CATEGORY_LABELS[item.category] || item.category}
-                        </span>
-                      </div>
-                    </div>
-                    <div className="p-5">
-                      <div className="flex items-center gap-1.5 text-xs text-slate-400 mb-2">
-                        <Calendar size={13} />
-                        <span>{articleDate(item)}</span>
-                      </div>
-                      <h3
-                        className={`font-black text-slate-900 group-hover:text-[#2563eb] transition-colors leading-snug ${
-                          i === 0 ? 'text-lg sm:text-xl' : 'text-sm'
-                        }`}
-                      >
-                        {item.title}
-                      </h3>
-                      <p className="mt-2 text-xs text-slate-500 line-clamp-2 leading-relaxed">
-                        {articleExcerpt(item.content, i === 0 ? 160 : 90)}
-                      </p>
-                    </div>
-                  </Link>
-                ))}
-              </div>
+              ))}
             </div>
           </section>
         )}
 
-        {/* ─── CTA ─── */}
-        <section className="relative overflow-hidden bg-[#1d4ed8] py-20 sm:py-24 text-white">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={getCdnUrl('/hero/about_hero.jpg')}
-            alt="CTA Background"
-            loading="lazy"
-            className="absolute inset-0 h-full w-full object-cover opacity-20 select-none pointer-events-none"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#1d4ed8] via-[#1d4ed8]/85 to-[#1d4ed8]/45 -z-10" />
+        <HomeGalleryCarousel items={carouselItems} />
 
-          <div className="relative z-10 max-w-3xl mx-auto px-4 text-center sm:px-6">
-            <span className="text-[#93c5fd] text-[10px] font-black uppercase tracking-[0.3em]">
-              Get Started
-            </span>
-            <h2 className="mt-3 text-3xl sm:text-4xl font-black uppercase text-white tracking-tight">
-              JOIN THE SEPAKTAKRAW MOVEMENT
-            </h2>
-            <p className="mt-5 text-white/80 text-base leading-relaxed">
-              Explore Maharashtra&apos;s active district associations, register as an athlete, or follow state championships.
-            </p>
-            <div className="mt-8 flex flex-col sm:flex-row gap-4 justify-center">
-              <Link
-                href="/tournaments"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-7 py-3.5 text-sm font-black text-[#1d4ed8] hover:bg-slate-100 transition-all shadow-lg"
-              >
-                View Tournaments <ArrowRight size={16} />
-              </Link>
-              <Link
-                href="/districts"
-                className="inline-flex items-center justify-center gap-2 rounded-full border border-white/25 bg-white/10 px-7 py-3.5 text-sm font-black text-white hover:bg-white/20 transition-all"
-              >
-                Find Your District
-              </Link>
+        <section className="bg-[#101c2e] text-white">
+          <div className="relative isolate mx-auto overflow-hidden px-5 py-14 sm:px-8 sm:py-20 lg:px-10">
+            <img src={getCdnUrl(settings['home.cta.image']?.url || '/editorial/championship-court.webp')} alt="" loading="lazy" className="absolute inset-0 -z-20 h-full w-full object-cover object-center opacity-30" />
+            <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#101c2e] via-[#101c2e]/90 to-[#101c2e]/50" />
+            <div className="mx-auto max-w-[1200px]">
+              <h2 className="max-w-2xl text-3xl font-extrabold tracking-tight sm:text-5xl">{settings['home.cta.title']?.text}</h2>
+              <p className="mt-4 max-w-xl leading-relaxed text-slate-200">{settings['home.cta.subtitle']?.text}</p>
+              <div className="mt-7 flex flex-wrap gap-3">
+                <Link href="/districts" className="inline-flex items-center gap-2 rounded-lg bg-[#f6aa43] px-5 py-3 text-sm font-bold text-[#101c2e] hover:bg-[#ffbd65]">Find your district <ArrowRight size={16} /></Link>
+                <Link href="/tournaments" className="rounded-lg border border-white/35 px-5 py-3 text-sm font-semibold hover:bg-white/10">View tournaments</Link>
+              </div>
             </div>
           </div>
         </section>

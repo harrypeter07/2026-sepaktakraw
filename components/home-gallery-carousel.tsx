@@ -19,34 +19,32 @@ export function HomeGalleryCarousel({ items }: HomeGalleryCarouselProps) {
   const galleryRef = useRef<HTMLDivElement>(null)
 
   const scrollGallery = (dir: 'left' | 'right') => {
-    galleryRef.current?.scrollBy({
-      left: dir === 'left' ? -380 : 380,
-      behavior: 'smooth',
-    })
+    const gallery = galleryRef.current
+    if (!gallery) return
+    const distance = Math.max(220, Math.round(gallery.clientWidth * 0.65))
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    gallery.scrollBy({ left: dir === 'left' ? -distance : distance, behavior: reducedMotion ? 'instant' : 'smooth' })
   }
 
   return (
-    <section className="bg-slate-900 py-10 sm:py-14 overflow-hidden border-b border-white/5">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6 flex items-center justify-between">
+    <section className="bg-white py-12 sm:py-16 border-t border-slate-200">
+      <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 mb-6 flex items-center justify-between">
         <div>
-          <span className="text-[#38bdf8] text-[10px] font-black uppercase tracking-[0.3em]">
-            Visuals
-          </span>
-          <h2 className="mt-1 text-2xl sm:text-3xl font-black uppercase text-white tracking-tight">
-            THE SPORT IN MOTION
+          <h2 className="mt-1 text-3xl sm:text-4xl font-extrabold text-[#101c2e] tracking-tight">
+            Photo gallery
           </h2>
         </div>
         <div className="flex gap-2">
           <button
             onClick={() => scrollGallery('left')}
-            className="h-9 w-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition"
+            className="h-10 w-10 rounded-full border border-slate-200 text-[#101c2e] hover:bg-slate-100 flex items-center justify-center transition"
             aria-label="Previous gallery image"
           >
             <ChevronLeft size={18} />
           </button>
           <button
             onClick={() => scrollGallery('right')}
-            className="h-9 w-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition"
+            className="h-10 w-10 rounded-full border border-slate-200 text-[#101c2e] hover:bg-slate-100 flex items-center justify-center transition"
             aria-label="Next gallery image"
           >
             <ChevronRight size={18} />
@@ -56,13 +54,15 @@ export function HomeGalleryCarousel({ items }: HomeGalleryCarouselProps) {
 
       <div
         ref={galleryRef}
-        className="flex gap-3 overflow-x-auto no-scrollbar px-4 sm:px-6 lg:px-8 pb-1 scroll-smooth"
+        tabIndex={0}
+        role="region"
+        aria-label="Scrollable photo gallery"
+        className="mx-auto flex max-w-7xl snap-x gap-3 overflow-x-auto px-5 pb-3 sm:px-8 lg:px-10"
       >
-        {items.map((item, i) => (
+        {items.map((item) => (
           <div
-            key={i}
-            className="flex-shrink-0 w-48 sm:w-60 overflow-hidden rounded-xl relative group cursor-pointer"
-            style={{ height: '18rem' }}
+            key={item.key}
+            className="aspect-[4/3] w-52 shrink-0 snap-start overflow-hidden rounded-lg bg-slate-100 sm:w-64"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -70,11 +70,10 @@ export function HomeGalleryCarousel({ items }: HomeGalleryCarouselProps) {
               alt={item.alt}
               loading="lazy"
               onError={(e) => {
-                ;(e.target as HTMLImageElement).src = item.fallback
+                if (e.currentTarget.getAttribute('src') !== item.fallback) e.currentTarget.src = item.fallback
               }}
-              className="h-full w-full object-cover transition duration-500 group-hover:scale-110 group-hover:brightness-110"
+              className="h-full w-full object-cover"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition duration-300" />
           </div>
         ))}
       </div>

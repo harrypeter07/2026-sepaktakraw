@@ -1,7 +1,7 @@
 import { MetadataRoute } from 'next'
-import districtsData from '@/lib/districts.json'
+import { getDistrictAssociations } from '@/lib/championship-records-server'
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://mahasepaktakraw.com'
 
   const staticRoutes = [
@@ -24,7 +24,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: route === '' ? 1.0 : 0.8,
   }))
 
-  const districtEntries = districtsData.map((d) => ({
+  const districtEntries = (await getDistrictAssociations()).map((d) => ({
     url: `${baseUrl}/districts/${d.id}`,
     lastModified: new Date().toISOString(),
     changeFrequency: 'weekly' as const,

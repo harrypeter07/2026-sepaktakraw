@@ -47,22 +47,22 @@ export default function Footer() {
   ]
 
   return (
-    <footer className="bg-slate-950 text-slate-100 py-12 sm:py-16 border-t border-slate-800">
+    <footer className="bg-[#101c2e] text-slate-100 py-10 sm:py-12 border-t border-slate-800">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Official Affiliations & Recognition Showcase */}
-        <div className="mb-12 pb-10 border-b border-slate-800/80">
-          <div className="flex items-center justify-center gap-2 mb-6">
+        <div className="mb-8 pb-7 border-b border-slate-800/80">
+          <div className="flex items-center gap-2 mb-4">
             <ShieldCheck size={16} className="text-blue-500" />
-            <span className="text-xs uppercase font-black tracking-widest text-slate-400 text-center">
-              Affiliated Governing Bodies & National Partners
+            <span className="text-sm font-semibold text-slate-300">
+              Affiliations and partners
             </span>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3 sm:gap-4 items-center">
+          <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-7 gap-2 sm:gap-3 items-center">
             {officialAffiliations.map((item, idx) => (
               <div
                 key={idx}
-                className="bg-white/95 rounded-xl p-2.5 sm:p-3 flex flex-col items-center justify-center gap-1.5 shadow-sm hover:shadow-md hover:scale-[1.03] transition duration-200 border border-slate-200/20 group h-20"
+                className="bg-white rounded-lg p-2 flex flex-col items-center justify-center gap-1.5 h-16"
                 title={item.name}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -72,7 +72,7 @@ export default function Footer() {
                   onError={(e) => {
                     ;(e.target as HTMLElement).style.display = 'none'
                   }}
-                  className="h-10 w-full object-contain filter group-hover:brightness-105 transition"
+                  loading="lazy" className="h-8 w-full object-contain"
                 />
                 <span className="text-[10px] font-bold text-slate-700 tracking-tight text-center leading-none truncate max-w-full">
                   {item.short}
@@ -88,7 +88,7 @@ export default function Footer() {
             <h3 className="text-lg font-extrabold mb-4 flex items-center gap-2.5 text-white">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={getCdnUrl('/msta-logo.png')}
+                src={img('site.logo', '/msta-logo.png')}
                 alt="MSTA logo"
                 className="h-8 w-8 rounded-lg object-contain bg-white/10 p-0.5"
               />
@@ -104,8 +104,8 @@ export default function Footer() {
 
           {/* Quick Links */}
           <div>
-            <h3 className="text-base font-extrabold mb-4 uppercase tracking-wider text-slate-200">
-              Quick Navigation
+            <h3 className="text-base font-semibold mb-3 text-slate-200">
+              Explore
             </h3>
             <div className="grid grid-cols-2 gap-2 text-sm">
               <ul className="space-y-2">
@@ -157,12 +157,12 @@ export default function Footer() {
 
           {/* Contact */}
           <div>
-            <h3 className="text-base font-extrabold mb-4 uppercase tracking-wider text-slate-200">
+            <h3 className="text-base font-semibold mb-3 text-slate-200">
               State Headquarters
             </h3>
             <div className="space-y-3 text-sm text-slate-300">
               <div className="flex gap-2.5 items-start">
-                <MapPin size={16} className="mt-1 flex-shrink-0 text-blue-400" />
+                <MapPin size={16} className="mt-1 flex-shrink-0 text-amber-300" />
                 <span className="text-xs leading-relaxed">
                   {txt(
                     'site.footer_contact_address',
@@ -171,13 +171,13 @@ export default function Footer() {
                 </span>
               </div>
               <div className="flex gap-2.5 items-start">
-                <Phone size={16} className="mt-1 flex-shrink-0 text-blue-400" />
+                <Phone size={16} className="mt-1 flex-shrink-0 text-amber-300" />
                 <span className="text-xs font-semibold">
                   {txt('site.footer_contact_phone', '+91 94221 10610 / +91 93731 03328')}
                 </span>
               </div>
               <div className="flex gap-2.5 items-start">
-                <Mail size={16} className="mt-1 flex-shrink-0 text-blue-400" />
+                <Mail size={16} className="mt-1 flex-shrink-0 text-amber-300" />
                 <span className="text-xs font-semibold">
                   {txt('site.footer_contact_email', 'MSTASecretary2021@gmail.com')}
                 </span>
@@ -190,11 +190,11 @@ export default function Footer() {
         <div className="border-t border-slate-800 my-8" />
 
         {/* Bottom */}
-        <div className="flex flex-col md:flex-row justify-between items-center text-xs text-slate-500 gap-4">
+        <div className="flex flex-col md:flex-row justify-between items-center text-xs text-slate-300 gap-4">
           <p>
             &copy; {txt('site.footer_copyright', '2026 Maharashtra Sepaktakraw Association. All rights reserved.')}
           </p>
-          <div className="flex gap-6">
+          <div className="flex flex-wrap justify-center gap-4">
             <Link href="/privacy" className="hover:text-slate-300 transition">
               Privacy Policy
             </Link>

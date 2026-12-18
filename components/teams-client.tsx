@@ -61,7 +61,7 @@ export function TeamsClient({ initialTeams, initialPlayers }: TeamsClientProps) 
       />
 
       {/* Search Bar */}
-      <section className="py-6 bg-card border-b border-border shadow-sm sticky top-16 z-40 backdrop-blur-md bg-white/95">
+      <section className="py-6 bg-card border-b border-border md:sticky md:top-16 z-40 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="relative w-full max-w-2xl mx-auto">
             <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-muted-foreground">

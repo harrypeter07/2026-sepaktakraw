@@ -49,9 +49,13 @@ export async function validateRequest(
   try {
     const body = await req.json();
 
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return { valid: false, error: errorResponse('Invalid request body', 400) };
+    }
+
     const errors: Record<string, string> = {};
     for (const field of requiredFields) {
-      if (!body[field]) {
+      if (body[field] === undefined || body[field] === null || typeof body[field] !== 'string' || !body[field].trim()) {
         errors[field] = `${field} is required`;
       }
     }
@@ -100,4 +104,8 @@ export function notFound(): NextResponse<ApiResponse<null>> {
     },
     { status: 404 }
   );
+}
+
+export function isUuid(value: string): boolean {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
 }

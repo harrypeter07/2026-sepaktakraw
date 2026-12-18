@@ -2,7 +2,8 @@ import { Metadata } from 'next'
 import Navbar from '@/components/navbar'
 import Footer from '@/components/footer'
 import { TournamentsClient } from '@/components/tournaments-client'
-import { TournamentManager, TeamManager } from '@/lib/data-manager'
+import { TournamentManager } from '@/lib/data-manager'
+import { getPodiumResults } from '@/lib/championship-records-server'
 
 export const revalidate = 3600 // ISR: Revalidate every hour
 
@@ -25,15 +26,10 @@ export const metadata: Metadata = {
 
 export default async function TournamentsPage() {
   let tournaments: any[] = []
-  let teams: any[] = []
+  const podiumRecords = await getPodiumResults()
 
   try {
-    const [fetchedTournaments, fetchedTeams] = await Promise.all([
-      TournamentManager.getAll(),
-      TeamManager.getAll(),
-    ])
-    tournaments = fetchedTournaments
-    teams = fetchedTeams
+    tournaments = await TournamentManager.getAll()
   } catch (error) {
     console.error('Error loading tournaments on server:', error)
   }
@@ -83,7 +79,7 @@ export default async function TournamentsPage() {
       />
       <Navbar />
       <main className="flex-grow">
-        <TournamentsClient initialTournaments={tournaments} initialTeams={teams} />
+        <TournamentsClient initialTournaments={tournaments} podiumRecords={podiumRecords} />
       </main>
       <Footer />
     </div>

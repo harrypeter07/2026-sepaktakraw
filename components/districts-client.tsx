@@ -4,6 +4,8 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { PageHero } from '@/components/page-hero'
 import { DistrictMedalLeaderboard } from '@/components/district-medal-leaderboard'
+import type { DistrictAssociation } from '@/lib/district-directory'
+import type { DistrictTally, ParticipationHistory } from '@/lib/championship-records'
 import { ParticipationAnalytics } from '@/components/participation-analytics'
 import { getCdnUrl } from '@/lib/cdn-image'
 import { Search, Mail, MapPin, Award, Building, ChevronRight } from 'lucide-react'
@@ -17,28 +19,19 @@ import {
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
 
-interface District {
-  id: string
-  name: string
-  district: string
-  logo: string
-  status: string
-  region: string
-  email: string
-}
-
 interface DistrictsClientProps {
-  districts: District[]
-  tallies: any[]
+  districts: DistrictAssociation[]
+  tallies: DistrictTally[]
+  participation: ParticipationHistory
 }
 
-export function DistrictsClient({ districts, tallies }: DistrictsClientProps) {
+export function DistrictsClient({ districts, tallies, participation }: DistrictsClientProps) {
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedRegion, setSelectedRegion] = useState('All')
-  const [selectedDistrict, setSelectedDistrict] = useState<District | null>(null)
+  const [selectedDistrict, setSelectedDistrict] = useState<DistrictAssociation | null>(null)
 
   // Unique list of regions for the filter list
-  const regions = ['All', ...Array.from(new Set(districts.map((d) => d.region)))]
+  const regions = ['All', ...Array.from(new Set(districts.map((d) => d.region).filter(Boolean)))]
 
   // Filter districts based on search and selected region
   const filteredDistricts = districts.filter((d) => {
@@ -68,13 +61,14 @@ export function DistrictsClient({ districts, tallies }: DistrictsClientProps) {
     <>
       {/* Page Hero */}
       <PageHero
+        imageKey="districts.hero.image"
         kicker="Affiliated Units"
         title="Districts"
         subtitle="Explore the active district units of the Maharashtra Sepaktakraw Association"
       />
 
       {/* Filters and Search Sticky Bar */}
-      <section className="py-8 bg-white border-b border-slate-200 sticky top-16 z-30 shadow-xs">
+      <section className="py-4 sm:py-6 bg-white border-b border-slate-200 md:sticky md:top-16 z-30 shadow-xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             {/* Search Bar */}
@@ -115,15 +109,15 @@ export function DistrictsClient({ districts, tallies }: DistrictsClientProps) {
       {/* Main Content Area */}
       <section className="py-12 bg-slate-50/60">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
-          {/* 1. Affiliated District Associations (Shows FIRST directly below the filters) */}
+          {/* 1. District Association Directory (Shows FIRST directly below the filters) */}
           <div>
             <div className="mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-4">
               <div>
                 <h3 className="text-xl sm:text-2xl font-black uppercase text-slate-900 tracking-tight">
-                  Affiliated District Associations
+                  District Association Directory
                 </h3>
                 <p className="text-xs text-slate-500 font-medium mt-0.5">
-                  Showing {filteredDistricts.length} registered regional units of Maharashtra Sepaktakraw
+                  Showing {filteredDistricts.length} district records, including {districts.filter(district => district.listedInAffiliationRegister).length} named in the affiliation register
                   {selectedRegion !== 'All' ? ` in ${selectedRegion} Region` : ''}
                 </p>
               </div>
@@ -147,14 +141,14 @@ export function DistrictsClient({ districts, tallies }: DistrictsClientProps) {
                     <Link
                       key={district.id}
                       href={`/districts/${district.id}`}
-                      className="group bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-xs hover:shadow-lg hover:border-blue-300 transition-all duration-300 flex flex-col justify-between"
+                      className="group bg-white border border-slate-200 rounded-2xl overflow-hidden hover:border-amber-500 transition-colors flex flex-col justify-between"
                     >
                       <div className="p-6 text-center flex flex-col items-center flex-grow">
                         {/* Logo Frame */}
-                        <div className="w-24 h-24 rounded-2xl border border-slate-100 bg-slate-50 flex items-center justify-center overflow-hidden mb-4 p-2 transition-transform duration-300 group-hover:scale-105 shadow-inner shrink-0">
+                        <div className="w-24 h-24 rounded-2xl border border-slate-100 bg-slate-50 flex items-center justify-center overflow-hidden mb-4 p-2  shrink-0">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
-                            src={getCdnUrl(district.logo)}
+                            src={getCdnUrl(district.logo || '/msta-logo.png') }
                             alt={`${district.district} Logo`}
                             className="h-full w-full object-contain"
                           />
@@ -165,7 +159,7 @@ export function DistrictsClient({ districts, tallies }: DistrictsClientProps) {
                           {district.district}
                         </h4>
                         <p className="text-xs text-slate-500 font-medium mt-1">
-                          {district.region} Region
+                          {district.region ? `${district.region} Region` : 'Region not supplied'}
                         </p>
 
                         {/* Championship Medals Summary */}
@@ -201,14 +195,14 @@ export function DistrictsClient({ districts, tallies }: DistrictsClientProps) {
                           </div>
                         ) : (
                           <div className="mt-3 pt-3 border-t border-slate-100 w-full text-[11px] text-slate-400 font-medium">
-                            Affiliated Unit
+                            No podium finishes recorded
                           </div>
                         )}
                       </div>
 
                       {/* Footer stats */}
                       <div className="bg-slate-50/80 border-t border-slate-100 px-4 py-3 flex items-center justify-between text-xs">
-                        <span className="font-semibold text-slate-500">MSTA Unit</span>
+                        <span className="font-semibold text-slate-500">{district.listedInAffiliationRegister ? 'Affiliation register' : 'Existing profile'}</span>
                         <span className="text-blue-600 font-bold flex items-center gap-0.5 group-hover:translate-x-0.5 transition-transform text-[11px]">
                           View Unit <ChevronRight size={13} />
                         </span>
@@ -247,26 +241,26 @@ export function DistrictsClient({ districts, tallies }: DistrictsClientProps) {
                 State Championship Medal Standings
               </h3>
             </div>
-            <DistrictMedalLeaderboard />
+            <DistrictMedalLeaderboard tallies={tallies} districts={districts} />
           </div>
 
           {/* 3. Official Athlete Participation & Growth Diagram */}
           <div>
-            <ParticipationAnalytics />
+            <ParticipationAnalytics participationData={participation} districtProfiles={districts} />
           </div>
         </div>
       </section>
 
       {/* Details Dialog */}
       <Dialog open={selectedDistrict !== null} onOpenChange={() => setSelectedDistrict(null)}>
-        <DialogContent className="sm:max-w-[480px] p-6 overflow-hidden rounded-xl border border-slate-200 shadow-xl bg-white animate-in fade-in duration-200">
+        <DialogContent className="sm:max-w-[480px] p-5 rounded-xl border border-slate-200 bg-white">
           {selectedDistrict && (
             <>
               <DialogHeader className="items-center pb-4 border-b border-slate-100">
                 <div className="w-28 h-28 rounded-full border border-slate-100 bg-slate-50 flex items-center justify-center p-3 overflow-hidden shadow-inner mb-3 shrink-0">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={getCdnUrl(selectedDistrict.logo)}
+                    src={getCdnUrl(selectedDistrict.logo || '/msta-logo.png')}
                     alt={selectedDistrict.name}
                     className="h-full w-full object-contain"
                   />
@@ -282,7 +276,7 @@ export function DistrictsClient({ districts, tallies }: DistrictsClientProps) {
                     {selectedDistrict.region} Region
                   </Badge>
                   <Badge className="bg-green-50 text-green-700 border-green-200 border text-[10px] font-bold">
-                    {selectedDistrict.status}
+                    {selectedDistrict.listedInAffiliationRegister ? 'Listed in affiliation register' : 'Existing profile'}
                   </Badge>
                 </div>
               </DialogHeader>
@@ -336,7 +330,7 @@ export function DistrictsClient({ districts, tallies }: DistrictsClientProps) {
                         Official Contact Email
                       </span>
                       <p className="font-semibold text-slate-800 leading-snug break-all">
-                        {selectedDistrict.email}
+                        {selectedDistrict.email || 'Not supplied'}
                       </p>
                     </div>
                   </div>

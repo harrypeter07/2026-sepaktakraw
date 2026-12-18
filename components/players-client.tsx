@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { PlayerCard } from '@/components/player-card'
 import { PageHero } from '@/components/page-hero'
 import { Player } from '@/lib/data-manager'
-import registeredPlayersData from '@/lib/registered-players.json'
+import { getPlayerRegistry } from '@/lib/player-registry'
 import { Filter, User, Ruler, Scale, Trophy, Activity, RefreshCw, Search, ShieldCheck } from 'lucide-react'
 import {
   Dialog,
@@ -19,6 +19,8 @@ interface PlayersClientProps {
 }
 
 export function PlayersClient({ initialPlayers }: PlayersClientProps) {
+  const registry = getPlayerRegistry(initialPlayers)
+  const [visiblePlayers, setVisiblePlayers] = useState(24)
   const [filterPosition, setFilterPosition] = useState<string>('all')
   const [filterTeam, setFilterTeam] = useState<string>('all')
   const [selectedPlayer, setSelectedPlayer] = useState<Player | null>(null)
@@ -82,18 +84,19 @@ export function PlayersClient({ initialPlayers }: PlayersClientProps) {
 
   const registryDistricts = [
     'all',
-    ...Array.from(new Set(registeredPlayersData.map((p) => p.district).filter(Boolean))),
+    ...Array.from(new Set(registry.map((p) => p.district).filter(Boolean))),
   ]
   const registryDivisions = [
     'all',
-    ...Array.from(new Set(registeredPlayersData.map((p) => p.division).filter(Boolean))),
+    ...Array.from(new Set(registry.map((p) => p.division).filter(Boolean))),
   ]
 
-  const filteredRegistry = registeredPlayersData.filter((p: any) => {
+  const filteredRegistry = registry.filter((p: any) => {
     const searchLower = registrySearch.toLowerCase()
     const matchesSearch =
       p.name.toLowerCase().includes(searchLower) ||
       (p.urn && p.urn.toLowerCase().includes(searchLower)) ||
+      (p.ndstaCode && p.ndstaCode.toLowerCase().includes(searchLower)) ||
       (p.district && p.district.toLowerCase().includes(searchLower)) ||
       (p.position && p.position.toLowerCase().includes(searchLower))
     const matchesDiv = registryDivision === 'all' || p.division === registryDivision
@@ -137,6 +140,7 @@ export function PlayersClient({ initialPlayers }: PlayersClientProps) {
   }
 
   const handleResetFilters = () => {
+    setVisiblePlayers(24)
     setFilterPosition('all')
     setFilterTeam('all')
   }
@@ -154,20 +158,20 @@ export function PlayersClient({ initialPlayers }: PlayersClientProps) {
       {/* View Switcher Bar */}
       <section className="bg-slate-100/80 border-b border-slate-200 py-3">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-center">
-          <div className="inline-flex rounded-xl bg-white p-1 border border-slate-200/90 shadow-xs">
+          <div className="inline-flex flex-wrap justify-center gap-1 rounded-lg bg-white p-1 border border-slate-200/90 shadow-xs">
             <button
               onClick={() => setActiveView('featured')}
-              className={`px-5 py-2 rounded-lg text-xs font-black uppercase tracking-wider transition cursor-pointer ${
+              className={`px-5 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
                 activeView === 'featured'
                   ? 'bg-[#1e3a8a] text-white shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              Featured Athletes ({initialPlayers.length})
+              Athletes ({initialPlayers.length})
             </button>
             <button
               onClick={() => setActiveView('registry')}
-              className={`px-5 py-2 rounded-lg text-xs font-black uppercase tracking-wider transition flex items-center gap-1.5 cursor-pointer ${
+              className={`px-5 py-2 rounded-lg text-sm font-semibold transition-colors flex items-center gap-1.5 cursor-pointer ${
                 activeView === 'registry'
                   ? 'bg-[#1e3a8a] text-white shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
@@ -177,7 +181,7 @@ export function PlayersClient({ initialPlayers }: PlayersClientProps) {
                 size={14}
                 className={activeView === 'registry' ? 'text-amber-300' : 'text-blue-600'}
               />
-              State URN Registry ({registeredPlayersData.length})
+              URN Registry ({registry.length})
             </button>
           </div>
         </div>
@@ -186,7 +190,7 @@ export function PlayersClient({ initialPlayers }: PlayersClientProps) {
       {activeView === 'featured' ? (
         <>
           {/* Featured Athletes Filters */}
-          <section className="py-6 bg-card border-b border-border shadow-sm sticky top-16 z-40 backdrop-blur-md bg-white/95">
+          <section className="py-4 sm:py-5 border-b border-slate-200 sm:sticky sm:top-16 z-40 bg-white">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="flex flex-col sm:flex-row gap-4 items-end justify-center max-w-4xl mx-auto">
                 {/* Position Filter */}
@@ -196,7 +200,7 @@ export function PlayersClient({ initialPlayers }: PlayersClientProps) {
                   </label>
                   <select
                     value={filterPosition}
-                    onChange={(e) => setFilterPosition(e.target.value)}
+                    onChange={(e) => { setFilterPosition(e.target.value); setVisiblePlayers(24) }}
                     className="w-full h-11 px-3 py-2 border border-slate-200 rounded-xl bg-background text-foreground text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-accent transition cursor-pointer"
                   >
                     <option value="all">All Tactical Positions ({initialPlayers.length})</option>
@@ -215,7 +219,7 @@ export function PlayersClient({ initialPlayers }: PlayersClientProps) {
                   </label>
                   <select
                     value={filterTeam}
-                    onChange={(e) => setFilterTeam(e.target.value)}
+                    onChange={(e) => { setFilterTeam(e.target.value); setVisiblePlayers(24) }}
                     className="w-full h-11 px-3 py-2 border border-slate-200 rounded-xl bg-background text-foreground text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-accent transition cursor-pointer"
                   >
                     <option value="all">All Teams</option>
@@ -242,11 +246,11 @@ export function PlayersClient({ initialPlayers }: PlayersClientProps) {
           </section>
 
           {/* Players Grid */}
-          <section className="py-16 sm:py-24 flex-1">
+          <section className="py-8 sm:py-14 flex-1">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               {filteredPlayers.length > 0 ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                  {filteredPlayers.map((player) => (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+                  {filteredPlayers.slice(0, visiblePlayers).map((player) => (
                     <PlayerCard
                       key={player.id}
                       {...player}
@@ -261,6 +265,13 @@ export function PlayersClient({ initialPlayers }: PlayersClientProps) {
                   <p className="text-muted-foreground text-sm mt-1">
                     Try adjusting or clearing your filters above.
                   </p>
+                </div>
+              )}
+              {visiblePlayers < filteredPlayers.length && (
+                <div className="mt-8 text-center">
+                  <button className="rounded-lg bg-blue-700 px-6 py-3 text-sm font-bold text-white hover:bg-blue-800" onClick={() => setVisiblePlayers(count => count + 24)}>
+                    Show more athletes ({filteredPlayers.length - visiblePlayers} remaining)
+                  </button>
                 </div>
               )}
             </div>
@@ -380,7 +391,7 @@ export function PlayersClient({ initialPlayers }: PlayersClientProps) {
                   <tbody className="divide-y divide-slate-100 font-semibold">
                     {paginatedRegistry.length > 0 ? (
                       paginatedRegistry.map((player, idx) => (
-                        <tr key={idx} className="hover:bg-blue-50/40 transition">
+                        <tr key={player.id} className="hover:bg-blue-50/40 transition">
                           <td className="py-3 px-4 text-slate-400 font-mono text-[11px]">
                             {(safeRegistryPage - 1) * registryPageSize + idx + 1}
                           </td>
@@ -391,10 +402,10 @@ export function PlayersClient({ initialPlayers }: PlayersClientProps) {
                             <Badge
                               variant="outline"
                               className={`text-[10px] font-bold px-2 py-0.5 border ${getPositionBadge(
-                                (player as any).position || 'Tekong'
+                                player.position || 'Unspecified'
                               )}`}
                             >
-                              {(player as any).position || 'Tekong'}
+                              {player.position || 'Unspecified'}
                             </Badge>
                           </td>
                           <td className="py-3 px-4 text-slate-600">
@@ -405,7 +416,7 @@ export function PlayersClient({ initialPlayers }: PlayersClientProps) {
                               variant="outline"
                               className="text-[10px] font-bold px-2 py-0.5 border-slate-200"
                             >
-                              {player.division}
+                              {player.division || 'N/A'}
                             </Badge>
                           </td>
                           <td className="py-3 px-4 text-slate-500">{player.gender || 'N/A'}</td>
@@ -413,7 +424,8 @@ export function PlayersClient({ initialPlayers }: PlayersClientProps) {
                             {player.jerseyNumber ? `#${player.jerseyNumber}` : '-'}
                           </td>
                           <td className="py-3 px-4 text-right font-mono font-bold text-blue-600 text-[11px]">
-                            {player.urn}
+                            {player.ndstaCode ? `NDSTA-${player.ndstaCode}` : player.urn}
+                            {player.ndstaCode && player.urn && player.urn !== `NDSTA-${player.ndstaCode}` && <span className="block text-[10px] text-slate-500 font-normal">{player.urn}</span>}
                           </td>
                         </tr>
                       ))

@@ -9,7 +9,8 @@
     "email": "akola@msa.org.in",
     "president": "Shri. Dilip R. Bhosale",
     "secretary": "Shri. Sunil Deshmukh",
-    "treasurer": "Shri. Vikas Shinde"
+    "treasurer": "Shri. Vikas Shinde",
+    "listedInAffiliationRegister": false
   },
   {
     "id": "amravati",
@@ -21,7 +22,8 @@
     "email": "amravati@msa.org.in",
     "president": "Shri. Ramesh S. Patil",
     "secretary": "Shri. Pramod R. Patil",
-    "treasurer": "Shri. Milind S. Kulkarni"
+    "treasurer": "Shri. Milind S. Kulkarni",
+    "listedInAffiliationRegister": true
   },
   {
     "id": "beed",
@@ -33,7 +35,8 @@
     "email": "beed@msa.org.in",
     "president": "Shri. Sanjay M. Deshmukh",
     "secretary": "Shri. Deepak V. Kulkarni",
-    "treasurer": "Shri. Amol R. Gaikwad"
+    "treasurer": "Shri. Amol R. Gaikwad",
+    "listedInAffiliationRegister": true
   },
   {
     "id": "bhandara",
@@ -45,7 +48,8 @@
     "email": "bhandara@msa.org.in",
     "president": "Shri. Vijay K. Kadam",
     "secretary": "Shri. Manoj S. Gaikwad",
-    "treasurer": "Shri. Sachin B. Pawar"
+    "treasurer": "Shri. Sachin B. Pawar",
+    "listedInAffiliationRegister": true
   },
   {
     "id": "chhatrapati-sambhajinagar",
@@ -57,7 +61,8 @@
     "email": "csn@msa.org.in",
     "president": "Shri. Rahul A. Pawar",
     "secretary": "Shri. Sandeep B. Jadhav",
-    "treasurer": "Shri. Nilesh V. Joshi"
+    "treasurer": "Shri. Nilesh V. Joshi",
+    "listedInAffiliationRegister": true
   },
   {
     "id": "gondia",
@@ -69,7 +74,8 @@
     "email": "gondia@msa.org.in",
     "president": "Shri. Sunil T. Gavande",
     "secretary": "Shri. Vikas R. Shinde",
-    "treasurer": "Shri. Rohan P. Patil"
+    "treasurer": "Shri. Rohan P. Patil",
+    "listedInAffiliationRegister": true
   },
   {
     "id": "jalgaon",
@@ -81,7 +87,8 @@
     "email": "jalgaon@msa.org.in",
     "president": "Shri. Rajesh V. Shinde",
     "secretary": "Shri. Pradeep G. Pawar",
-    "treasurer": "Shri. Chetan G. Sawant"
+    "treasurer": "Shri. Chetan G. Sawant",
+    "listedInAffiliationRegister": true
   },
   {
     "id": "jalna",
@@ -93,7 +100,8 @@
     "email": "jalna@msa.org.in",
     "president": "Shri. Arvind G. Joshi",
     "secretary": "Shri. Santosh M. Joshi",
-    "treasurer": "Shri. Prasad M. More"
+    "treasurer": "Shri. Prasad M. More",
+    "listedInAffiliationRegister": true
   },
   {
     "id": "kolhapur",
@@ -105,7 +113,8 @@
     "email": "kolhapur@msa.org.in",
     "president": "Shri. Mohan D. More",
     "secretary": "Shri. Gajanan D. Wagh",
-    "treasurer": "Shri. Tushar D. Naik"
+    "treasurer": "Shri. Tushar D. Naik",
+    "listedInAffiliationRegister": false
   },
   {
     "id": "latur",
@@ -117,7 +126,8 @@
     "email": "latur@msa.org.in",
     "president": "Shri. Suresh N. Naik",
     "secretary": "Shri. Sudhir N. Deshpande",
-    "treasurer": "Shri. Jitendra N. Kadam"
+    "treasurer": "Shri. Jitendra N. Kadam",
+    "listedInAffiliationRegister": false
   },
   {
     "id": "mumbai-suburban",
@@ -129,7 +139,8 @@
     "email": "mumbai.suburban@msa.org.in",
     "president": "Shri. Prakash B. Sawant",
     "secretary": "Shri. Shekhar K. Kadam",
-    "treasurer": "Shri. Ashutosh R. Mane"
+    "treasurer": "Shri. Ashutosh R. Mane",
+    "listedInAffiliationRegister": true
   },
   {
     "id": "nagpur",
@@ -141,7 +152,8 @@
     "email": "nagpur@msa.org.in",
     "president": "Shri. Yashwant R. Mane",
     "secretary": "Shri. Vinod P. Bhosale",
-    "treasurer": "Shri. Sameer V. Shinde"
+    "treasurer": "Shri. Sameer V. Shinde",
+    "listedInAffiliationRegister": true
   },
   {
     "id": "nanded",
@@ -153,7 +165,8 @@
     "email": "nanded@msa.org.in",
     "president": "Shri. Babasaheb J. Patil",
     "secretary": "Shri. Nitin T. Gavande",
-    "treasurer": "Shri. Harish P. Deshpande"
+    "treasurer": "Shri. Harish P. Deshpande",
+    "listedInAffiliationRegister": true
   },
   {
     "id": "nashik",
@@ -165,7 +178,8 @@
     "email": "nashik@msa.org.in",
     "president": "Shri. Nitin K. Shinde",
     "secretary": "Shri. Abhay S. Kale",
-    "treasurer": "Shri. Shrirang T. Gavande"
+    "treasurer": "Shri. Shrirang T. Gavande",
+    "listedInAffiliationRegister": true
   },
   {
     "id": "parbhani",
@@ -177,7 +191,8 @@
     "email": "parbhani@msa.org.in",
     "president": "Shri. Anil P. Deshpande",
     "secretary": "Shri. Satish R. Mane",
-    "treasurer": "Shri. Hemant S. Jadhav"
+    "treasurer": "Shri. Hemant S. Jadhav",
+    "listedInAffiliationRegister": true
   },
   {
     "id": "pune",
@@ -189,7 +204,8 @@
     "email": "pune@msa.org.in",
     "president": "Shri. Dilip R. Bhosale",
     "secretary": "Shri. Sunil Deshmukh",
-    "treasurer": "Shri. Vikas Shinde"
+    "treasurer": "Shri. Vikas Shinde",
+    "listedInAffiliationRegister": true
   },
   {
     "id": "solapur",
@@ -201,7 +217,8 @@
     "email": "solapur@msa.org.in",
     "president": "Shri. Ramesh S. Patil",
     "secretary": "Shri. Pramod R. Patil",
-    "treasurer": "Shri. Milind S. Kulkarni"
+    "treasurer": "Shri. Milind S. Kulkarni",
+    "listedInAffiliationRegister": true
   },
   {
     "id": "wardha",
@@ -213,7 +230,8 @@
     "email": "wardha@msa.org.in",
     "president": "Shri. Sanjay M. Deshmukh",
     "secretary": "Shri. Deepak V. Kulkarni",
-    "treasurer": "Shri. Amol R. Gaikwad"
+    "treasurer": "Shri. Amol R. Gaikwad",
+    "listedInAffiliationRegister": true
   },
   {
     "id": "washim",
@@ -225,7 +243,8 @@
     "email": "washim@msa.org.in",
     "president": "Shri. Vijay K. Kadam",
     "secretary": "Shri. Manoj S. Gaikwad",
-    "treasurer": "Shri. Sachin B. Pawar"
+    "treasurer": "Shri. Sachin B. Pawar",
+    "listedInAffiliationRegister": false
   },
   {
     "id": "yavatmal",
@@ -237,6 +256,72 @@
     "email": "yavatmal@msa.org.in",
     "president": "Shri. Rahul A. Pawar",
     "secretary": "Shri. Sandeep B. Jadhav",
-    "treasurer": "Shri. Nilesh V. Joshi"
+    "treasurer": "Shri. Nilesh V. Joshi",
+    "listedInAffiliationRegister": false
+  },
+  {
+    "id": "thane",
+    "district": "Thane",
+    "name": "Thane",
+    "region": "",
+    "logo": "",
+    "email": "",
+    "president": "",
+    "secretary": "",
+    "treasurer": "",
+    "status": "",
+    "listedInAffiliationRegister": true
+  },
+  {
+    "id": "raigad",
+    "district": "Raigad",
+    "name": "Raigad",
+    "region": "",
+    "logo": "",
+    "email": "",
+    "president": "",
+    "secretary": "",
+    "treasurer": "",
+    "status": "",
+    "listedInAffiliationRegister": true
+  },
+  {
+    "id": "sangli",
+    "district": "Sangli",
+    "name": "Sangli",
+    "region": "",
+    "logo": "",
+    "email": "",
+    "president": "",
+    "secretary": "",
+    "treasurer": "",
+    "status": "",
+    "listedInAffiliationRegister": true
+  },
+  {
+    "id": "satara",
+    "district": "Satara",
+    "name": "Satara",
+    "region": "",
+    "logo": "",
+    "email": "",
+    "president": "",
+    "secretary": "",
+    "treasurer": "",
+    "status": "",
+    "listedInAffiliationRegister": true
+  },
+  {
+    "id": "chandrapur",
+    "district": "Chandrapur",
+    "name": "Chandrapur",
+    "region": "",
+    "logo": "",
+    "email": "",
+    "president": "",
+    "secretary": "",
+    "treasurer": "",
+    "status": "",
+    "listedInAffiliationRegister": true
   }
 ]

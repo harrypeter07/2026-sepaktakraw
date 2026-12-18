@@ -11,10 +11,7 @@ import { Check, Mail, Phone, MapPin, AlertCircle, ArrowRight } from 'lucide-reac
 function initialDataFor(schema: FormSchema): Record<string, string> {
   const data: Record<string, string> = {}
   schema.fields.forEach((field) => {
-    data[field.id] =
-      field.type === 'select' && field.options && field.options.length > 0
-        ? field.options[0]
-        : ''
+    data[field.id] = ''
   })
   return data
 }
@@ -102,7 +99,7 @@ export function ContactClient() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!validateForm() || !schema) return
+    if (isSubmitting || !validateForm() || !schema) return
 
     setIsSubmitting(true)
     try {
@@ -135,26 +132,12 @@ export function ContactClient() {
         subtitle="Questions, partnerships, or want to join a team? The Maharashtra Sepaktakraw Association is here."
       />
 
-      <section className="py-16 sm:py-24">
+      <section className="py-10 sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
             {/* Contact info rail */}
-            <aside className="lg:col-span-4 space-y-6">
-              <div>
-                <span className="text-[#2563eb] text-[10px] font-black uppercase tracking-[0.3em]">
-                  Reach Us
-                </span>
-                <h2 className="mt-2 text-3xl font-black uppercase tracking-tight text-[#0A0F1E] leading-tight">
-                  Let's Talk
-                  <br />
-                  Sepaktakraw
-                </h2>
-                <p className="mt-3 text-sm text-slate-500 leading-relaxed">
-                  Reach out directly or send a message through the form. We respond to every genuine
-                  enquiry.
-                </p>
-              </div>
-
+            <aside className="lg:col-span-4 lg:order-2 space-y-5">
+              <h2 className="text-2xl font-bold tracking-tight text-[#101c2e]">Contact details</h2>
               <div className="space-y-3">
                 {contactCards.map(({ icon: Icon, label, value }) => (
                   <div
@@ -169,7 +152,7 @@ export function ContactClient() {
                         {label}
                       </p>
                       <p className="mt-0.5 text-sm font-semibold text-[#0A0F1E] break-words">
-                        {value}
+                        {label === 'Email' ? <a className="break-all underline decoration-slate-300 underline-offset-4 hover:decoration-current" href={`mailto:${value}`}>{value}</a> : label === 'Phone' ? value.split(/\s*\/\s*/).map(phone => <a key={phone} className="block underline decoration-slate-300 underline-offset-4 hover:decoration-current" href={`tel:${phone.replace(/[^\d+]/g, '')}`}>{phone}</a>) : value}
                       </p>
                     </div>
                   </div>
@@ -195,17 +178,17 @@ export function ContactClient() {
             </aside>
 
             {/* Form */}
-            <div className="lg:col-span-8">
-              <div className="rounded-2xl border border-slate-200 bg-white shadow-sm p-6 sm:p-9">
+            <div className="lg:col-span-8 lg:order-1">
+              <div className="rounded-xl border border-slate-200 bg-white p-4 sm:p-8">
                 <div className="mb-7 flex items-center justify-between border-b border-slate-100 pb-5">
-                  <h2 className="text-2xl font-black uppercase tracking-tight text-[#0A0F1E]">
+                  <h2 className="text-2xl font-bold tracking-tight text-[#101c2e]">
                     {schema?.title || 'Send a Message'}
                   </h2>
-                  <div className="hidden sm:block h-1 w-16 rounded-full bg-gradient-to-r from-[#2563eb] to-[#38bdf8]" />
+
                 </div>
 
                 {submitSuccess ? (
-                  <div className="rounded-2xl border border-emerald-100 bg-emerald-50 p-8 text-center">
+                  <div role="status" className="rounded-xl border border-emerald-100 bg-emerald-50 p-6 text-center">
                     <div className="mb-4 inline-flex rounded-full bg-emerald-100 p-3 text-emerald-600">
                       <Check size={32} />
                     </div>
@@ -224,9 +207,9 @@ export function ContactClient() {
                     </Button>
                   </div>
                 ) : (
-                  <form onSubmit={handleSubmit} className="space-y-6">
+                  <form onSubmit={handleSubmit} noValidate className="space-y-5">
                     {errors._form && (
-                      <div className="flex items-center gap-3 rounded-xl border border-red-100 bg-red-50 p-4 text-red-700">
+                      <div role="alert" className="flex items-center gap-3 rounded-xl border border-red-100 bg-red-50 p-4 text-red-700">
                         <AlertCircle size={20} className="shrink-0" />
                         <p className="text-sm font-semibold">{errors._form}</p>
                       </div>
@@ -240,7 +223,7 @@ export function ContactClient() {
                           field.id === 'message'
                         const errorMsg = errors[field.id]
                         const base =
-                          'flex w-full rounded-xl border bg-white px-3.5 text-sm shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-[#2563eb]/40 focus:border-[#2563eb] placeholder:text-slate-400 font-medium'
+                          'flex w-full rounded-lg border bg-white px-3.5 text-base transition-colors focus:outline-none focus:ring-2 focus:ring-[#946126]/35 focus:border-[#946126] placeholder:text-slate-500 sm:text-sm'
                         const borderCls = errorMsg
                           ? 'border-red-400 focus:ring-red-500/30 focus:border-red-500'
                           : 'border-slate-200'
@@ -252,19 +235,23 @@ export function ContactClient() {
                           >
                             <label
                               htmlFor={field.id}
-                              className="flex items-center gap-1 text-[11px] font-black uppercase tracking-wider text-slate-600"
+                              className="flex items-center gap-1 text-sm font-semibold text-slate-700"
                             >
                               {field.label}
                               {field.required && (
-                                <span className="text-red-500" aria-hidden="true">
+                                <span className="text-[#9a5009]" aria-hidden="true">
                                   *
                                 </span>
                               )}
+                              {!field.required && <span className="ml-1 text-xs font-normal text-slate-500">(optional)</span>}
                             </label>
 
                             {field.type === 'textarea' ? (
                               <textarea
                                 id={field.id}
+                                required={field.required}
+                                aria-invalid={errorMsg ? true : undefined}
+                                aria-describedby={errorMsg ? `${field.id}-error` : undefined}
                                 rows={4}
                                 placeholder={field.placeholder || ''}
                                 value={formData[field.id] || ''}
@@ -274,10 +261,14 @@ export function ContactClient() {
                             ) : field.type === 'select' ? (
                               <select
                                 id={field.id}
+                                required={field.required}
+                                aria-invalid={errorMsg ? true : undefined}
+                                aria-describedby={errorMsg ? `${field.id}-error` : undefined}
                                 value={formData[field.id] || ''}
                                 onChange={(e) => handleInputChange(field.id, e.target.value)}
                                 className={`${base} h-11 py-2 ${borderCls}`}
                               >
+                                <option value="">Select an option</option>
                                 {field.options?.map((opt) => (
                                   <option key={opt} value={opt}>
                                     {opt}
@@ -287,6 +278,9 @@ export function ContactClient() {
                             ) : (
                               <input
                                 id={field.id}
+                                required={field.required}
+                                aria-invalid={errorMsg ? true : undefined}
+                                aria-describedby={errorMsg ? `${field.id}-error` : undefined}
                                 type={field.type}
                                 placeholder={field.placeholder || ''}
                                 value={formData[field.id] || ''}
@@ -296,7 +290,7 @@ export function ContactClient() {
                             )}
 
                             {errorMsg && (
-                              <p className="mt-0.5 flex items-center gap-1 text-xs font-semibold text-red-500">
+                              <p id={`${field.id}-error`} role="alert" className="mt-0.5 flex items-center gap-1 text-xs font-semibold text-red-700">
                                 <AlertCircle size={12} />
                                 {errorMsg}
                               </p>
@@ -310,7 +304,7 @@ export function ContactClient() {
                       <Button
                         type="submit"
                         disabled={isSubmitting || !schema}
-                        className="inline-flex h-11 items-center gap-2 rounded-full bg-[#2563eb] px-7 font-black uppercase tracking-wider text-white shadow-lg shadow-blue-600/20 transition-all hover:bg-blue-500 hover:scale-[1.02] active:scale-95 cursor-pointer"
+                        className="inline-flex h-11 w-full items-center gap-2 rounded-lg bg-[#101c2e] px-6 font-semibold text-white hover:bg-[#1d3553] sm:w-auto"
                       >
                         {isSubmitting ? (
                           <>

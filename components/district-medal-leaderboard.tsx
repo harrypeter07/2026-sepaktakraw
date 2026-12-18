@@ -2,23 +2,17 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import recordsData from '@/lib/msta-records.json'
-import districtsData from '@/lib/districts.json'
+import type { DistrictTally } from '@/lib/championship-records'
+import { findDistrictByName, type DistrictAssociation } from '@/lib/district-directory'
 import { Trophy, Medal, Search, ChevronRight, Award } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 
-export function DistrictMedalLeaderboard() {
+export function DistrictMedalLeaderboard({ tallies, districts }: { tallies: DistrictTally[]; districts: DistrictAssociation[] }) {
   const [search, setSearch] = useState('')
   const [showAll, setShowAll] = useState(false)
-  const { tallies } = recordsData
 
   const getDistrictLink = (distName: string) => {
-    const match = districtsData.find(
-      (d) =>
-        d.district.toLowerCase() === distName.toLowerCase() ||
-        d.name.toLowerCase().includes(distName.toLowerCase()) ||
-        distName.toLowerCase().includes(d.district.toLowerCase())
-    )
+    const match = findDistrictByName(districts, distName)
     return match ? `/districts/${match.id}` : '/districts'
   }
 
@@ -40,7 +34,7 @@ export function DistrictMedalLeaderboard() {
             </span>
           </div>
           <h3 className="text-xl sm:text-2xl font-black uppercase tracking-tight text-white">
-            Championship Medal Standings (2021–2026)
+            Championship Medal Standings
           </h3>
           <p className="text-slate-400 text-xs sm:text-sm mt-1 max-w-xl leading-relaxed">
             Cumulative medal tally of affiliated district associations across Senior, Junior, and
@@ -89,7 +83,7 @@ export function DistrictMedalLeaderboard() {
           </thead>
           <tbody className="divide-y divide-slate-100 text-sm font-semibold">
             {displayed.map((item, idx) => {
-              const rank = idx + 1
+              const rank = tallies.findIndex(tally => tally.district === item.district) + 1
               const isTopThree = rank <= 3
               const rankClass =
                 rank === 1

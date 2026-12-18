@@ -9,7 +9,7 @@ export const revalidate = 3600 // ISR: Revalidate every hour
 export const metadata: Metadata = {
   title: 'Elite Athletes & State URN Registry | Maharashtra Sepaktakraw Association',
   description:
-    'Official registry of 191+ verified Sepaktakraw athletes in Maharashtra. Search players by URN ID, position (Tekong, Killer, Feeder, Spiker), district, and division.',
+    'Official registry of Sepaktakraw athletes in Maharashtra. Search players by URN ID, position (Tekong, Killer, Feeder, Spiker), district, and division.',
   alternates: {
     canonical: 'https://mahasepaktakraw.com/players',
   },

@@ -54,12 +54,12 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   }
 
   return (
-    <div className="flex h-screen bg-slate-100 overflow-hidden font-sans antialiased">
+    <div className="flex h-dvh bg-slate-100 overflow-hidden font-sans antialiased">
       {/* Persistent Left Sidebar */}
       <AdminSidebar />
       
       {/* Workspace Panel */}
-      <div className="flex-1 flex flex-col h-full overflow-hidden pt-16 md:pt-0">
+      <div className="flex-1 min-w-0 flex flex-col h-full overflow-hidden pt-16 md:pt-0">
         {children}
       </div>
     </div>

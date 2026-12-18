@@ -2,6 +2,7 @@ import { Metadata } from 'next'
 import Navbar from '@/components/navbar'
 import Footer from '@/components/footer'
 import { ContactClient } from '@/components/contact-client'
+import { getPublicSiteSettings } from '@/lib/site-settings-server'
 
 export const revalidate = 86400
 
@@ -22,7 +23,8 @@ export const metadata: Metadata = {
   },
 }
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const settings = await getPublicSiteSettings()
   const contactSchema = {
     '@context': 'https://schema.org',
     '@type': 'ContactPage',
@@ -32,8 +34,8 @@ export default function ContactPage() {
       '@type': 'SportsOrganization',
       name: 'Maharashtra Sepaktakraw Association',
       sport: 'Sepaktakraw',
-      telephone: '+91 98224 64555',
-      email: 'contact@mahasepaktakraw.com',
+      telephone: settings['site.footer_contact_phone']?.text,
+      email: settings['site.footer_contact_email']?.text,
       address: {
         '@type': 'PostalAddress',
         addressLocality: 'Nagpur',

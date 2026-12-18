@@ -36,14 +36,18 @@ const EMPTY_DRAFT: Draft = {
 export default function NewsAdminPage() {
   const [articles, setArticles] = useState<Article[]>([])
   const [isLoaded, setIsLoaded] = useState(false)
+  const [loadError, setLoadError] = useState(false)
   const [draft, setDraft] = useState<Draft | null>(null)
   const [isSaving, setIsSaving] = useState(false)
 
   const load = async () => {
+    setIsLoaded(false)
+    setLoadError(false)
     try {
       setArticles(await ArticleManager.getAll())
     } catch (err) {
       console.error('Error loading articles:', err)
+      setLoadError(true)
     } finally {
       setIsLoaded(true)
     }
@@ -118,15 +122,19 @@ export default function NewsAdminPage() {
 
   return (
     <div className="flex-1 flex flex-col h-full overflow-hidden">
-      <header className="h-16 border-b bg-white flex items-center justify-between px-6 shrink-0 shadow-sm">
+      <header className="min-h-16 border-b bg-white flex flex-wrap gap-2 items-center justify-between px-3 py-3 sm:px-6 shrink-0 shadow-sm">
         <h1 className="font-bold text-slate-800 text-lg sm:text-xl">News &amp; Articles</h1>
         <Button onClick={startCreate} className="bg-blue-600 hover:bg-blue-700 text-white font-semibold flex items-center gap-1.5 h-9">
           <Plus size={16} /> New Article
         </Button>
       </header>
 
-      <div className="flex-1 overflow-y-auto p-6 md:p-8 bg-slate-50/50">
-        {!isLoaded ? (
+      <div className="flex-1 overflow-y-auto p-3 sm:p-6 md:p-8 bg-slate-50/50">
+        {loadError ? (
+          <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-4 text-red-700 text-sm">
+            Unable to load articles. <button className="font-bold underline" onClick={load}>Retry</button>
+          </div>
+        ) : !isLoaded ? (
           <div className="flex flex-col items-center justify-center py-20 text-slate-400">
             <Loader2 className="animate-spin h-8 w-8 text-blue-600 mb-3" />
             <p className="text-sm font-semibold">Loading articles…</p>
